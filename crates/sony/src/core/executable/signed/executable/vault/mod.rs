@@ -25,8 +25,8 @@ impl Vault {
     const NPDRM: [u8; 4] = [0, 0, 0, 8];
     const APPLICATION: [u8; 4] = [0, 0, 0, 4];
     const KEY_REVISION: [u8; Keyset::REVISION_LENGTH] = [0, 1];
-    const NPDRM_KEY_REVISION: [u8; Keyset::REVISION_LENGTH] = [0, 0x1C];
-    const APPLICATION_KEY_REVISION: [u8; Keyset::REVISION_LENGTH] = [0, 0x04];
+    const FOURTH_KEY_REVISION: [u8; Keyset::REVISION_LENGTH] = [0, 0x04];
+    const TWENTY_EIGHTH_KEY_REVISION: [u8; Keyset::REVISION_LENGTH] = [0, 0x1C];
 
     pub(super) fn try_keyset(&self, header: &Header) -> Result<Keyset, Error> {
         let revision = header.revision();
@@ -74,8 +74,8 @@ impl From<()> for Vault {
             0x24, 0x6F, 0x4B, 0x83, 0x28, 0xBE, 0x6A, 0x2D, 0x39, 0x4E, 0xDE, 0x20, 0x47, 0x92,
             0x47, 0xC5,
         ];
-        let revision = Integer::from(Self::NPDRM_KEY_REVISION);
-        let revised_npdrm = Keyset::from((revision, Integer::from(Self::NPDRM), key, vector));
+        let revision = Integer::from(Self::TWENTY_EIGHTH_KEY_REVISION);
+        let twenty_eighth_npdrm = Keyset::from((revision, Integer::from(Self::NPDRM), key, vector));
         let key = [
             0x83, 0x8F, 0x58, 0x60, 0xCF, 0x97, 0xCD, 0xAD, 0x75, 0xB3, 0x99, 0xCA, 0x44, 0xF4,
             0xC2, 0x14, 0xCD, 0xF9, 0x51, 0xAC, 0x79, 0x52, 0x98, 0xD7, 0x1D, 0xF3, 0xC3, 0xB7,
@@ -85,10 +85,28 @@ impl From<()> for Vault {
             0x7F, 0xDB, 0xB2, 0xE9, 0x24, 0xD1, 0x82, 0xBB, 0x0D, 0x69, 0x84, 0x4A, 0xDC, 0x4E,
             0xCA, 0x5B,
         ];
-        let revision = Integer::from(Self::APPLICATION_KEY_REVISION);
-        let revised_application =
+        let revision = Integer::from(Self::FOURTH_KEY_REVISION);
+        let fourth_application =
             Keyset::from((revision, Integer::from(Self::APPLICATION), key, vector));
-        let keysets = vec![npdrm, application, revised_npdrm, revised_application];
+        let key = [
+            0xCF, 0xF0, 0x25, 0x37, 0x5B, 0xA0, 0x07, 0x92, 0x26, 0xBE, 0x01, 0xF4, 0xA3, 0x1F,
+            0x34, 0x6D, 0x79, 0xF6, 0x2C, 0xFB, 0x64, 0x3C, 0xA9, 0x10, 0xE1, 0x6C, 0xF6, 0x0B,
+            0xD9, 0x09, 0x27, 0x52,
+        ];
+        let vector = [
+            0xFD, 0x40, 0x66, 0x4E, 0x2E, 0xBB, 0xA0, 0x1B, 0xF3, 0x59, 0xB0, 0xDC, 0xDF, 0x54,
+            0x3D, 0xA4,
+        ];
+        let revision = Integer::from(Self::TWENTY_EIGHTH_KEY_REVISION);
+        let twenty_eighth_application =
+            Keyset::from((revision, Integer::from(Self::APPLICATION), key, vector));
+        let keysets = vec![
+            npdrm,
+            application,
+            twenty_eighth_npdrm,
+            fourth_application,
+            twenty_eighth_application,
+        ];
         Self { keysets }
     }
 }
