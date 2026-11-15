@@ -25,6 +25,8 @@ impl Vault {
     const NPDRM: [u8; 4] = [0, 0, 0, 8];
     const APPLICATION: [u8; 4] = [0, 0, 0, 4];
     const KEY_REVISION: [u8; Keyset::REVISION_LENGTH] = [0, 1];
+    const NPDRM_KEY_REVISION: [u8; Keyset::REVISION_LENGTH] = [0, 0x1C];
+    const APPLICATION_KEY_REVISION: [u8; Keyset::REVISION_LENGTH] = [0, 0x04];
 
     pub(super) fn try_keyset(&self, header: &Header) -> Result<Keyset, Error> {
         let revision = header.revision();
@@ -63,7 +65,30 @@ impl From<()> for Vault {
             0x1D, 0xDA,
         ];
         let application = Keyset::from((revision, Integer::from(Self::APPLICATION), key, vector));
-        let keysets = vec![npdrm, application];
+        let key = [
+            0x81, 0x03, 0xEA, 0x9D, 0xB7, 0x90, 0x57, 0x82, 0x19, 0xC4, 0xCE, 0xDF, 0x05, 0x92,
+            0xB4, 0x30, 0x64, 0xA7, 0xD9, 0x8B, 0x60, 0x1B, 0x6C, 0x7B, 0xC4, 0x51, 0x08, 0xC4,
+            0x04, 0x7A, 0xA8, 0x0F,
+        ];
+        let vector = [
+            0x24, 0x6F, 0x4B, 0x83, 0x28, 0xBE, 0x6A, 0x2D, 0x39, 0x4E, 0xDE, 0x20, 0x47, 0x92,
+            0x47, 0xC5,
+        ];
+        let revision = Integer::from(Self::NPDRM_KEY_REVISION);
+        let revised_npdrm = Keyset::from((revision, Integer::from(Self::NPDRM), key, vector));
+        let key = [
+            0x83, 0x8F, 0x58, 0x60, 0xCF, 0x97, 0xCD, 0xAD, 0x75, 0xB3, 0x99, 0xCA, 0x44, 0xF4,
+            0xC2, 0x14, 0xCD, 0xF9, 0x51, 0xAC, 0x79, 0x52, 0x98, 0xD7, 0x1D, 0xF3, 0xC3, 0xB7,
+            0xE9, 0x3A, 0xAE, 0xDA,
+        ];
+        let vector = [
+            0x7F, 0xDB, 0xB2, 0xE9, 0x24, 0xD1, 0x82, 0xBB, 0x0D, 0x69, 0x84, 0x4A, 0xDC, 0x4E,
+            0xCA, 0x5B,
+        ];
+        let revision = Integer::from(Self::APPLICATION_KEY_REVISION);
+        let revised_application =
+            Keyset::from((revision, Integer::from(Self::APPLICATION), key, vector));
+        let keysets = vec![npdrm, application, revised_npdrm, revised_application];
         Self { keysets }
     }
 }

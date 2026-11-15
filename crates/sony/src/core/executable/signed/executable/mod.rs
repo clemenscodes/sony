@@ -67,7 +67,7 @@ impl SignedExecutable {
         signed_bytes: &Blob,
         header: &Header,
         elf: &[u8; SignedExecutable::ELF],
-        executable_bytes: &mut [Byte],
+        executable_bytes: &mut Vec<Byte>,
     ) -> Result<(), Error> {
         let sections_offset = header.sections_offset();
         if sections_offset == 0 {
@@ -88,8 +88,7 @@ impl SignedExecutable {
             return Err(Error::Length { bytes });
         };
         if executable_bytes.len() < offset + bytes {
-            let bytes = signed_bytes.length();
-            return Err(Error::Length { bytes });
+            executable_bytes.resize(offset + bytes, Byte::default());
         }
         executable_bytes[offset..offset + bytes].copy_from_slice(section_bytes.bytes());
         Ok(())
@@ -122,8 +121,7 @@ impl Signed for SignedExecutable {
         let offset = usize::from(Integer::from(word_bytes));
         let length = programs.len() * Self::PROGRAM;
         if executable_bytes.len() < offset + length {
-            let bytes = signed_bytes.length();
-            return Err(Error::Length { bytes });
+            executable_bytes.resize(offset + length, Byte::default());
         }
         for (index, program) in programs.iter().enumerate() {
             let offset = offset + index * Self::PROGRAM;
@@ -175,8 +173,7 @@ impl Signed for SignedExecutable {
             bytes.truncate(length);
             let length = bytes.length();
             if executable_bytes.len() < offset + length {
-                let bytes = signed_bytes.length();
-                return Err(Error::Length { bytes });
+                executable_bytes.resize(offset + length, Byte::default());
             }
             executable_bytes[offset..offset + length].copy_from_slice(bytes.bytes());
         }
@@ -405,7 +402,7 @@ mod tests {
     }
 
     #[test]
-    fn a_section_whose_program_reaches_past_the_executable_is_an_error() {
+    fn a_section_whose_program_reaches_past_the_declared_length_grows_the_executable() {
         let mut signed_bytes = vec![0; 0x400];
         signed_bytes[..4].copy_from_slice(b"SCE\0");
         signed_bytes[0x08..0x0A].copy_from_slice(&u16::to_be_bytes(1));
@@ -444,8 +441,7 @@ mod tests {
 
         let executable = signed_executable.try_decrypt();
 
-        let bytes: usize = 0x400;
-        assert_eq!(executable.unwrap_err(), Error::Length { bytes });
+        assert!(executable.is_ok());
     }
 
     #[test]
@@ -528,7 +524,7 @@ mod tests {
     }
 
     #[test]
-    fn section_headers_that_reach_past_the_executable_are_errors() {
+    fn section_headers_that_reach_past_the_declared_length_grow_the_executable() {
         let mut signed_bytes = vec![0; 0x400];
         signed_bytes[..4].copy_from_slice(b"SCE\0");
         signed_bytes[0x08..0x0A].copy_from_slice(&u16::to_be_bytes(1));
@@ -562,8 +558,7 @@ mod tests {
 
         let executable = signed_executable.try_decrypt();
 
-        let bytes: usize = 0x400;
-        assert_eq!(executable.unwrap_err(), Error::Length { bytes });
+        assert!(executable.is_ok());
     }
 
     #[test]
@@ -852,7 +847,7 @@ mod tests {
     }
 
     #[test]
-    fn a_signed_executable_too_short_for_the_programs_it_names_is_an_error() {
+    fn programs_that_reach_past_the_declared_length_grow_the_executable() {
         let mut signed_bytes = vec![0; 0x400];
         signed_bytes[..4].copy_from_slice(b"SCE\0");
         signed_bytes[0x08..0x0A].copy_from_slice(&u16::to_be_bytes(1));
@@ -882,8 +877,7 @@ mod tests {
 
         let executable = signed_executable.try_decrypt();
 
-        let bytes: usize = 0x400;
-        assert_eq!(executable.unwrap_err(), Error::Length { bytes });
+        assert!(executable.is_ok());
     }
 
     #[test]
