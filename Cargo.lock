@@ -496,9 +496,9 @@ checksum = "3e0f1c7c3a72c66fd80abe965175f7523475c0489a87d3ff9d6e8c87d87a9d2d"
 
 [[package]]
 name = "flate2"
-version = "1.1.10"
+version = "1.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6e634e2e0ebac1ee034020da1ca582e17ffe4e0f5e985823721e168928136dcb"
+checksum = "626d4928326b646e70f65ed36fc7cf9f206bdb68a0019ee7c6b4709da4e084c4"
 dependencies = [
  "crc32fast",
  "libz-sys",
@@ -506,7 +506,7 @@ dependencies = [
 
 [[package]]
 name = "gates"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "rust_harness_gates",
 ]
@@ -807,7 +807,7 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 [[package]]
 name = "rust_harness_gates"
 version = "0.1.0"
-source = "git+https://github.com/clemenscodes/rust-harness-gates#6fcd231fadd620cc5e80de96b08b21670f4cfd61"
+source = "git+https://github.com/clemenscodes/rust-harness-gates#995962e615c768b65a687b4af031b0c3fc3c8358"
 dependencies = [
  "ast-grep-config",
  "ast-grep-core",
@@ -1007,7 +1007,7 @@ checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
 
 [[package]]
 name = "sony_application"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "domain_driven_design_core",
  "sony_core_dictionary",
@@ -1017,7 +1017,7 @@ dependencies = [
 
 [[package]]
 name = "sony_core_archive"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "bytes 0.0.3",
  "domain_driven_design_core",
@@ -1029,7 +1029,7 @@ dependencies = [
 
 [[package]]
 name = "sony_core_content_identifier"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "bytes 0.0.3",
  "domain_driven_design_core",
@@ -1037,7 +1037,7 @@ dependencies = [
 
 [[package]]
 name = "sony_core_dictionary"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "domain_driven_design_core",
  "serde",
@@ -1048,7 +1048,7 @@ dependencies = [
 
 [[package]]
 name = "sony_core_edata"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "aes",
  "bytes 0.0.3",
@@ -1060,7 +1060,7 @@ dependencies = [
 
 [[package]]
 name = "sony_core_executable"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "aes",
  "bytes 0.0.3",
@@ -1074,7 +1074,7 @@ dependencies = [
 
 [[package]]
 name = "sony_core_identifier"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "bytes 0.0.3",
  "domain_driven_design_core",
@@ -1086,7 +1086,7 @@ dependencies = [
 
 [[package]]
 name = "sony_core_license"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "aes",
  "bytes 0.0.3",
@@ -1095,7 +1095,7 @@ dependencies = [
 
 [[package]]
 name = "sony_core_name"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "domain_driven_design_core",
  "serde",
@@ -1104,7 +1104,7 @@ dependencies = [
 
 [[package]]
 name = "sony_core_package"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "aes",
  "bytes 0.0.3",
@@ -1115,7 +1115,7 @@ dependencies = [
 
 [[package]]
 name = "sony_presentation_command_line"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "clap",
  "domain_driven_design_core",

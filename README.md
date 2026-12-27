@@ -10,7 +10,7 @@ the bytes.
 ```toml
 [workspace.dependencies]
 bytes = { git = "https://github.com/clemenscodes/bytes", tag = "v0.0.3" }
-sony_core_archive = { git = "https://github.com/clemenscodes/sony", tag = "v0.0.7" }
+sony_core_archive = { git = "https://github.com/clemenscodes/sony", tag = "v0.0.8" }
 ```
 
 Every format is a crate of its own, and a project depends on the ones it reads.
