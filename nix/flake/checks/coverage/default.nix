@@ -70,30 +70,60 @@ craneLib.buildPackage (
           | "[COVERAGE] ${name} reads \(.regions.covered) of \(.regions.count) regions, \(.functions.covered) of \(.functions.count) functions, \(.lines.covered) of \(.lines.count) lines."
         ' coverage.json
 
-        coverage=$(jq '
-          .data[0].totals
-          | .regions.covered == .regions.count
-            and .functions.covered == .functions.count
-            and .lines.covered == .lines.count
-        ' coverage.json)
+        echo "[COVERAGE] code under #[cfg(test)] and under tests is the test itself, so it is not measured, as the coverage judge of the rust harness template does."
+        : > test_code.txt
+        while IFS= read -r source_file; do
+          awk -v file="$(realpath "$source_file")" -v folder="$(dirname "$(realpath "$source_file")")" '
+            /^[[:space:]]*#\[cfg\(test\)\]/ { pending = 1; next }
+            pending && start == 0 && /^[[:space:]]*(pub(\([^)]*\))?[[:space:]]+)?mod[[:space:]]+[A-Za-z0-9_]+[[:space:]]*;/ {
+              module = $0
+              sub(/^.*mod[[:space:]]+/, "", module)
+              sub(/[[:space:]]*;.*$/, "", module)
+              print folder "/" module "/ 0 0"
+              pending = 0
+              next
+            }
+            pending && start == 0 && /\{/ { start = NR; depth = 0 }
+            start {
+              opening = gsub(/\{/, "{")
+              closing = gsub(/\}/, "}")
+              depth += opening - closing
+              if (depth <= 0) { print file " " start " " NR; start = 0 }
+            }
+            !/^[[:space:]]*#\[/ { pending = 0 }
+          ' "$source_file" >> test_code.txt
+        done < <(find "$directory/src" -name '*.rs')
+        if [ -d "$directory/tests" ]; then
+          echo "$(realpath "$directory/tests")/ 0 0" >> test_code.txt
+        fi
 
-        if [ "$coverage" != "true" ]; then
+        jq --raw-output '
+          .data[0].files[]
+          | .filename as $file
+          | .segments[]
+          | select(.[2] == 0 and .[4] == true)
+          | "\($file) \(.[0]) \(.[1])"
+        ' coverage.json > unreached.txt
+
+        awk '
+          NR == FNR { test_file[NR] = $1; test_start[NR] = $2; test_end[NR] = $3; count = NR; next }
+          {
+            inside = 0
+            for (index_of_range = 1; index_of_range <= count; index_of_range++) {
+              range_file = test_file[index_of_range]
+              if (substr(range_file, length(range_file)) == "/") {
+                if (index($1, range_file) == 1) { inside = 1 }
+              } else if ($1 == range_file && $2 >= test_start[index_of_range] && $2 <= test_end[index_of_range]) {
+                inside = 1
+              }
+            }
+            if (!inside) { print "[COVERAGE] " $1 ":" $2 ":" $3 " is a region no test reaches" }
+          }
+        ' test_code.txt unreached.txt > gaps.txt
+
+        if [ -s gaps.txt ]; then
           echo "[COVERAGE] a line no test reaches is a claim nothing proves."
-          jq --raw-output '
-            .data[0].files[]
-            | select(.summary.regions.covered != .summary.regions.count
-                  or .summary.functions.covered != .summary.functions.count
-                  or .summary.lines.covered != .summary.lines.count)
-            | "[COVERAGE] \(.filename) regions \(.summary.regions.covered)/\(.summary.regions.count) functions \(.summary.functions.covered)/\(.summary.functions.count) lines \(.summary.lines.covered)/\(.summary.lines.count)"
-          ' coverage.json
-
-          jq --raw-output '
-            .data[0].files[]
-            | .filename as $file
-            | .segments[]
-            | select(.[2] == 0 and .[4] == true)
-            | "[COVERAGE] \($file):\(.[0]):\(.[1]) is a region no test reaches"
-          ' coverage.json
+          cat gaps.txt
           exit 1
         fi
 

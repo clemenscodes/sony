@@ -1,8 +1,9 @@
 use crate::core::archive::file_path::FilePath;
 use bytes::Bytes;
-use ddd::{DomainLayer, Layered, ValueObject};
 use md5::{Digest as _, Md5};
 use serde::{Deserialize, Serialize};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 use std::fmt;
 
 #[derive(
@@ -13,7 +14,7 @@ pub(in crate::core::archive) struct Digest {
     bytes: Bytes<{ Digest::LENGTH }>,
 }
 
-impl Layered for Digest {
+impl Layer for Digest {
     type Layer = DomainLayer;
 }
 

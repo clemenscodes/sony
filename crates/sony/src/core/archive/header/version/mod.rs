@@ -1,8 +1,9 @@
 pub(in crate::core::archive) mod error;
 
 use bytes::Integer;
-use ddd::{DomainLayer, Layered, ValueObject};
 use serde::{Deserialize, Serialize};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 use std::fmt;
 
 pub(in crate::core::archive) use error::Error;
@@ -17,7 +18,7 @@ pub(in crate::core::archive) struct Version {
     minor: Integer<{ Version::FIELD_LENGTH }>,
 }
 
-impl Layered for Version {
+impl Layer for Version {
     type Layer = DomainLayer;
 }
 

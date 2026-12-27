@@ -11,6 +11,8 @@ fails, and so does a row that names an output that is gone.
 | `word` | check | nothing here uses a word this repository refuses |
 | `comment` | check | no crate has a comment |
 | `coverage-sony` | check | every region, every function and every line of that crate is read by a test |
+| `coverage-stack_domain_driven_design_adapter_repository_memory` | check | every region, every function and every line of that crate is read by a test |
+| `coverage-stack_domain_driven_design_core` | check | every region, every function and every line of that crate is read by a test |
 | `deadnix` | check | no nix binding goes unread |
 | `format` | check | every nix file is formatted |
 | `interface` | check | no module publishes what another already published, and no glob flattens one |
@@ -21,4 +23,6 @@ fails, and so does a row that names an output that is gone.
 | `statix` | check | no nix file has a known smell |
 | `test` | check | no test module keeps a function beside its tests, and no main decides anything |
 | `sony` | check | the dictionary still builds and its tests still pass |
+| `stack_domain_driven_design_adapter_repository_memory` | check | it still builds and its tests still pass |
+| `stack_domain_driven_design_core` | check | it still builds and its tests still pass |
 | `default` | shell | the development shell, which offers every tool this repository uses |

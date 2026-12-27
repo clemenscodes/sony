@@ -24,4 +24,4 @@ vcs:
 
 projects:
   - 'moon.yml'
-  - 'crates/*/moon.yml'
+  - 'crates/**/moon.yml'

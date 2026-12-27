@@ -4,8 +4,9 @@ pub mod error;
 use crate::core::dictionary::entry::Entry;
 use crate::core::identifier::Identifier;
 use crate::core::name::Name;
-use ddd::{DomainLayer, Layered, ValueObject};
 use serde::{Deserialize, Serialize};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 use std::collections::BTreeMap;
 use std::fmt;
 
@@ -17,7 +18,7 @@ pub struct Dictionary {
     entries: BTreeMap<Identifier, Name>,
 }
 
-impl Layered for Dictionary {
+impl Layer for Dictionary {
     type Layer = DomainLayer;
 }
 

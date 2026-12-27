@@ -4,14 +4,15 @@ pub(super) use error::Error;
 
 use bytes::Integer;
 use bytes::blob::Blob;
-use ddd::{DomainLayer, Layered, ValueObject};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub(super) struct Entry {
     bytes: Blob,
 }
 
-impl Layered for Entry {
+impl Layer for Entry {
     type Layer = DomainLayer;
 }
 

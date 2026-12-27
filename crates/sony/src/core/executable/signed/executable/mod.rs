@@ -17,9 +17,10 @@ use bytes::Integer;
 use bytes::blob::Blob;
 use bytes::byte::Byte;
 use ctr::Ctr128BE;
-use ddd::{DomainLayer, Layered, ValueObject};
 use flate2::read::ZlibDecoder;
 use serde::{Deserialize, Serialize};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 use std::io;
 
 pub use error::Error;
@@ -30,7 +31,7 @@ pub struct SignedExecutable {
     bytes: Blob,
 }
 
-impl Layered for SignedExecutable {
+impl Layer for SignedExecutable {
     type Layer = DomainLayer;
 }
 

@@ -7,8 +7,8 @@ use crate::application::command_line::action::identifier::resolve::error::Error;
 use crate::application::command_line::action::identifier::resolve::report::Report;
 use crate::application::command_line::service::Sony;
 use clap::Args;
-use ddd::{Layered, PresentationLayer};
 use sony::identifier::Identifier;
+use stack_domain_driven_design_core::layer::{Layer, PresentationLayer};
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Args)]
 #[command(about = "The name an identifier means, where a name for it is known.")]
@@ -20,7 +20,7 @@ pub(crate) struct Request {
     identifier: String,
 }
 
-impl Layered for Request {
+impl Layer for Request {
     type Layer = PresentationLayer;
 }
 

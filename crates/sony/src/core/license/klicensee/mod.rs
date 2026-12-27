@@ -2,7 +2,8 @@ use crate::core::license::License;
 use aes::Aes128;
 use aes::cipher::{BlockCipherDecrypt, KeyInit};
 use bytes::Bytes;
-use ddd::{DomainLayer, Layered, ValueObject};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 use std::fmt;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
@@ -10,7 +11,7 @@ pub struct Klicensee {
     bytes: [u8; Klicensee::LENGTH],
 }
 
-impl Layered for Klicensee {
+impl Layer for Klicensee {
     type Layer = DomainLayer;
 }
 

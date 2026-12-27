@@ -11,8 +11,9 @@ use bytes::blob::Blob;
 use cbc::Decryptor;
 use cbc::cipher::{BlockModeDecrypt, KeyIvInit, StreamCipher};
 use ctr::Ctr128BE;
-use ddd::{DomainLayer, Layered, ValueObject};
 use serde::{Deserialize, Serialize};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 
 pub(super) use error::Error;
 
@@ -22,7 +23,7 @@ pub(super) struct Metadata {
     keys: Vec<[u8; Metadata::KEY]>,
 }
 
-impl Layered for Metadata {
+impl Layer for Metadata {
     type Layer = DomainLayer;
 }
 

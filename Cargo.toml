@@ -2,6 +2,8 @@
 resolver = "3"
 members = [
   "crates/sony",
+  "crates/stack/domain_driven_design/adapter/repository/memory",
+  "crates/stack/domain_driven_design/core",
 ]
 
 [workspace.package]
@@ -14,7 +16,6 @@ unsafe_code = "forbid"
 
 [workspace.dependencies]
 clap = { version = "=4.6.6", features = ["derive", "env", "string"] }
-ddd = { git = "https://github.com/clemenscodes/ddd", tag = "v0.3.0" }
 aes = "=0.9.3"
 cbc = "=0.2.1"
 cmac = "=0.8.0"
@@ -25,3 +26,7 @@ sha1 = "=0.11.0"
 serde = { version = "=1.0.229", features = ["derive"] }
 serde_test = "=1.0.177"
 bytes = { git = "https://github.com/clemenscodes/bytes", tag = "v0.0.2" }
+stack_domain_driven_design_adapter_repository_memory = { path = "crates/stack/domain_driven_design/adapter/repository/memory" }
+stack_domain_driven_design_core = { path = "crates/stack/domain_driven_design/core" }
+tokio = { version = "=1.54.1", default-features = false, features = ["rt", "sync"] }
+wasm-bindgen-futures = "=0.4.80"

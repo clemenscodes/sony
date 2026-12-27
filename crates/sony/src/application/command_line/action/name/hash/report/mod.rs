@@ -1,6 +1,6 @@
-use ddd::{Layered, PresentationLayer};
 use sony::identifier::Identifier;
 use sony::name::Name;
+use stack_domain_driven_design_core::layer::{Layer, PresentationLayer};
 use std::fmt;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -9,7 +9,7 @@ pub(crate) struct Report {
     identifier: Identifier,
 }
 
-impl Layered for Report {
+impl Layer for Report {
     type Layer = PresentationLayer;
 }
 

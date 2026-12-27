@@ -6,14 +6,15 @@ pub use error::Error;
 pub use klicensee::Klicensee;
 
 use bytes::blob::Blob;
-use ddd::{DomainLayer, Layered, ValueObject};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
 pub struct License {
     bytes: [u8; License::LENGTH],
 }
 
-impl Layered for License {
+impl Layer for License {
     type Layer = DomainLayer;
 }
 

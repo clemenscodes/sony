@@ -23,11 +23,11 @@ cbc.workspace = true
 clap.workspace = true
 cmac.workspace = true
 ctr.workspace = true
-ddd.workspace = true
 flate2.workspace = true
 md-5.workspace = true
 serde.workspace = true
 sha1.workspace = true
+stack_domain_driven_design_core.workspace = true
 
 [dev-dependencies]
 serde_test.workspace = true

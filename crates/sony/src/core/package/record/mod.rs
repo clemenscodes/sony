@@ -8,7 +8,8 @@ use crate::core::package::record::kind::Kind;
 use bytes::Bytes;
 use bytes::Integer;
 use bytes::blob::Blob;
-use ddd::{DomainLayer, Layered, ValueObject};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
 pub(super) struct Record {
@@ -20,7 +21,7 @@ pub(super) struct Record {
     padding: Bytes<4>,
 }
 
-impl Layered for Record {
+impl Layer for Record {
     type Layer = DomainLayer;
 }
 

@@ -4,14 +4,15 @@ pub(super) use error::Error;
 
 use bytes::Bytes;
 use bytes::Integer;
-use ddd::{DomainLayer, Layered, ValueObject};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
 pub(super) struct Kind {
     bytes: Bytes<4>,
 }
 
-impl Layered for Kind {
+impl Layer for Kind {
     type Layer = DomainLayer;
 }
 

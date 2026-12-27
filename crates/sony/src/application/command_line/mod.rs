@@ -8,7 +8,7 @@ use crate::application::command_line::action::NameAction;
 use crate::application::command_line::outcome::Outcome;
 use crate::application::command_line::service::Sony;
 use clap::Parser;
-use ddd::{Layered, PresentationLayer};
+use stack_domain_driven_design_core::layer::{Layer, PresentationLayer};
 use std::io::{self, Write};
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Parser)]
@@ -29,7 +29,7 @@ pub(crate) enum CommandLine {
     },
 }
 
-impl Layered for CommandLine {
+impl Layer for CommandLine {
     type Layer = PresentationLayer;
 }
 

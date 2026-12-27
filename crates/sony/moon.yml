@@ -9,6 +9,9 @@ tags:
   - 'crate'
   - 'shared'
 
+dependsOn:
+  - 'stack_domain_driven_design_core'
+
 workspace:
   inheritedTasks:
     exclude:

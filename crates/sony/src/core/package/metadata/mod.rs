@@ -7,14 +7,15 @@ pub(super) use error::Error;
 use crate::core::package::header::Header;
 use crate::core::package::metadata::entry::Entry;
 use bytes::blob::Blob;
-use ddd::{DomainLayer, Layered, ValueObject};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub(super) struct Metadata {
     entries: Vec<Entry>,
 }
 
-impl Layered for Metadata {
+impl Layer for Metadata {
     type Layer = DomainLayer;
 }
 

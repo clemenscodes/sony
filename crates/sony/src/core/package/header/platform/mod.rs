@@ -1,7 +1,8 @@
 pub(super) mod error;
 
 use bytes::Integer;
-use ddd::{DomainLayer, Layered, ValueObject};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 use std::fmt;
 
 pub(super) use error::Error;
@@ -11,7 +12,7 @@ pub(super) struct Platform {
     bytes: [u8; Platform::LENGTH],
 }
 
-impl Layered for Platform {
+impl Layer for Platform {
     type Layer = DomainLayer;
 }
 

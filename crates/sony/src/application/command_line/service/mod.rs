@@ -1,4 +1,5 @@
-use ddd::{ApplicationLayer, ApplicationService, Layered};
+use stack_domain_driven_design_core::application_service::ApplicationService;
+use stack_domain_driven_design_core::layer::{ApplicationLayer, Layer};
 
 use sony::dictionary;
 use sony::dictionary::Dictionary;
@@ -9,7 +10,7 @@ pub(super) struct Sony {
     dictionary: Dictionary,
 }
 
-impl Layered for Sony {
+impl Layer for Sony {
     type Layer = ApplicationLayer;
 }
 

@@ -1,6 +1,7 @@
 use bytes::Integer;
-use ddd::{DomainLayer, Layered, ValueObject};
 use serde::{Deserialize, Serialize};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy, Serialize, Deserialize)]
 pub(in crate::core::executable::signed::executable) struct Section {
@@ -14,7 +15,7 @@ pub(in crate::core::executable::signed::executable) struct Section {
     packing: Integer<4>,
 }
 
-impl Layered for Section {
+impl Layer for Section {
     type Layer = DomainLayer;
 }
 

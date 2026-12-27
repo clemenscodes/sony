@@ -5,8 +5,9 @@ pub(super) use digest::Digest;
 
 use bytes::Integer;
 use bytes::blob::Blob;
-use ddd::{DomainLayer, Layered, ValueObject};
 use serde::{Deserialize, Serialize};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 
 pub(super) use error::Error;
 
@@ -20,7 +21,7 @@ pub(super) struct Record {
     offset: usize,
 }
 
-impl Layered for Record {
+impl Layer for Record {
     type Layer = DomainLayer;
 }
 

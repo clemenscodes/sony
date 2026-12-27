@@ -1,8 +1,9 @@
 pub mod error;
 
-use ddd::{DomainLayer, Layered, ValueObject};
 use serde::de;
 use serde::{Deserialize, Deserializer, Serialize};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 use std::fmt;
 
 pub use error::Error;
@@ -13,7 +14,7 @@ pub struct FilePath {
     letters: String,
 }
 
-impl Layered for FilePath {
+impl Layer for FilePath {
     type Layer = DomainLayer;
 }
 

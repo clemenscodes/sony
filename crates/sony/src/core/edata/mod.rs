@@ -13,14 +13,15 @@ use bytes::blob::Blob;
 use cmac::Cmac;
 use cmac::KeyInit;
 use cmac::digest::Mac;
-use ddd::{DomainLayer, Layered, ValueObject};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
 pub struct Edata {
     header: Header,
 }
 
-impl Layered for Edata {
+impl Layer for Edata {
     type Layer = DomainLayer;
 }
 

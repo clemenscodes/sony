@@ -22,8 +22,9 @@ use crate::core::archive::record::Record;
 use bytes::Integer;
 use bytes::blob::Blob;
 use bytes::byte::Byte;
-use ddd::{DomainLayer, Layered, ValueObject};
 use serde::{Deserialize, Serialize};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(into = "Blob", try_from = "Blob")]
@@ -34,7 +35,7 @@ pub struct Archive {
     remnant: Blob,
 }
 
-impl Layered for Archive {
+impl Layer for Archive {
     type Layer = DomainLayer;
 }
 

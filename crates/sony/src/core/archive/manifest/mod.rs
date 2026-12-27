@@ -2,8 +2,9 @@ pub(super) mod error;
 
 use crate::core::archive::file_path::FilePath;
 use bytes::blob::Blob;
-use ddd::{DomainLayer, Layered, ValueObject};
 use serde::{Deserialize, Serialize};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 use std::fmt;
 use std::slice::Iter;
 
@@ -15,7 +16,7 @@ pub(super) struct Manifest {
     paths: Vec<FilePath>,
 }
 
-impl Layered for Manifest {
+impl Layer for Manifest {
     type Layer = DomainLayer;
 }
 

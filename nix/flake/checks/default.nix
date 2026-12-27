@@ -155,6 +155,50 @@ let
         inherit (sony) name;
         inherit source;
       };
+
+    stack_domain_driven_design_adapter_repository_memory =
+      let
+        crate = import ../../../crates/stack/domain_driven_design/adapter/repository/memory/nix;
+        source = crateSource crate;
+      in
+      callPackage ./sony {
+        inherit craneLib;
+        inherit (crate) name;
+        inherit source;
+      };
+
+    coverage-stack_domain_driven_design_adapter_repository_memory =
+      let
+        crate = import ../../../crates/stack/domain_driven_design/adapter/repository/memory/nix;
+        source = crateSource crate;
+      in
+      callPackage ./coverage {
+        inherit craneLib host rustToolchain;
+        inherit (crate) name;
+        inherit source;
+      };
+
+    stack_domain_driven_design_core =
+      let
+        crate = import ../../../crates/stack/domain_driven_design/core/nix;
+        source = crateSource crate;
+      in
+      callPackage ./sony {
+        inherit craneLib;
+        inherit (crate) name;
+        inherit source;
+      };
+
+    coverage-stack_domain_driven_design_core =
+      let
+        crate = import ../../../crates/stack/domain_driven_design/core/nix;
+        source = crateSource crate;
+      in
+      callPackage ./coverage {
+        inherit craneLib host rustToolchain;
+        inherit (crate) name;
+        inherit source;
+      };
   };
   checkNames =
     let

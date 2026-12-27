@@ -7,8 +7,9 @@ use crate::core::archive::Cursor;
 use crate::core::archive::FilePath;
 use crate::core::archive::cursor;
 use crate::core::archive::manifest::Manifest;
-use ddd::{DomainLayer, Layered, ValueObject};
 use serde::{Deserialize, Serialize};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 use std::slice::Iter;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -17,7 +18,7 @@ pub struct Files {
     files: Vec<File>,
 }
 
-impl Layered for Files {
+impl Layer for Files {
     type Layer = DomainLayer;
 }
 

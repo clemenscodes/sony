@@ -5,8 +5,9 @@ use aes::Aes128;
 use aes::cipher::{BlockCipherDecrypt, KeyInit};
 use bytes::Integer;
 use bytes::blob::Blob;
-use ddd::{DomainLayer, Layered, ValueObject};
 use serde::{Deserialize, Serialize};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 
 pub(super) use error::Error;
 
@@ -16,7 +17,7 @@ pub(super) enum License {
     None,
 }
 
-impl Layered for License {
+impl Layer for License {
     type Layer = DomainLayer;
 }
 

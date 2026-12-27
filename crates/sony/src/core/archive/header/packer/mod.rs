@@ -1,8 +1,9 @@
 pub(super) mod error;
 
-use ddd::{DomainLayer, Layered, ValueObject};
 use serde::de;
 use serde::{Deserialize, Deserializer, Serialize};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 use std::fmt;
 
 pub(super) use error::Error;
@@ -13,7 +14,7 @@ pub(super) struct Packer {
     bytes: [u8; Packer::LENGTH],
 }
 
-impl Layered for Packer {
+impl Layer for Packer {
     type Layer = DomainLayer;
 }
 

@@ -2,11 +2,12 @@ pub(super) mod error;
 
 use bytes::blob::Blob;
 use bytes::byte::Byte;
-use ddd::{DomainLayer, Layered, ValueObject};
 use flate2::Compression;
 use flate2::read::ZlibDecoder;
 use flate2::write::ZlibEncoder;
 use serde::{Deserialize, Serialize};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 use std::io;
 use std::io::{Read, Write};
 
@@ -18,7 +19,7 @@ pub(super) struct Block {
     bytes: Blob,
 }
 
-impl Layered for Block {
+impl Layer for Block {
     type Layer = DomainLayer;
 }
 

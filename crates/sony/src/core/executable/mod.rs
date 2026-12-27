@@ -1,8 +1,9 @@
 pub mod signed;
 
 use bytes::blob::Blob;
-use ddd::{DomainLayer, Layered, ValueObject};
 use serde::{Deserialize, Serialize};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Default, Serialize, Deserialize)]
 #[serde(transparent)]
@@ -10,7 +11,7 @@ pub struct Executable {
     bytes: Blob,
 }
 
-impl Layered for Executable {
+impl Layer for Executable {
     type Layer = DomainLayer;
 }
 

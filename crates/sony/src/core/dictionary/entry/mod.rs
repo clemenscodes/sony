@@ -1,8 +1,9 @@
 use crate::core::identifier::Identifier;
 use crate::core::name;
 use crate::core::name::Name;
-use ddd::{DomainLayer, Layered, ValueObject};
 use serde::{Deserialize, Serialize};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(into = "String", try_from = "String")]
@@ -11,7 +12,7 @@ pub(super) struct Entry {
     identifier: Identifier,
 }
 
-impl Layered for Entry {
+impl Layer for Entry {
     type Layer = DomainLayer;
 }
 

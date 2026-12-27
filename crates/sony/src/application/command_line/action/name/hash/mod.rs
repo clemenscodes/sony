@@ -4,10 +4,10 @@ use crate::application::command_line::action::Action;
 use crate::application::command_line::action::name::hash::report::Report;
 use crate::application::command_line::service::Sony;
 use clap::Args;
-use ddd::{Layered, PresentationLayer};
 use sony::identifier::Identifier;
 use sony::name;
 use sony::name::Name;
+use stack_domain_driven_design_core::layer::{Layer, PresentationLayer};
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Args)]
 #[command(about = "The identifier a name yields, which needs no dictionary.")]
@@ -16,7 +16,7 @@ pub(crate) struct Request {
     name: String,
 }
 
-impl Layered for Request {
+impl Layer for Request {
     type Layer = PresentationLayer;
 }
 

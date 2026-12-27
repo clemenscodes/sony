@@ -2,10 +2,11 @@ pub mod error;
 
 use crate::core::name::Name;
 use bytes::Bytes;
-use ddd::{DomainLayer, Layered, ValueObject};
 use serde::de;
 use serde::{Deserialize, Deserializer, Serialize};
 use sha1::{Digest, Sha1};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 use std::fmt;
 
 pub use error::Error;
@@ -16,7 +17,7 @@ pub struct Identifier {
     checksum: Bytes<{ Identifier::BYTES }>,
 }
 
-impl Layered for Identifier {
+impl Layer for Identifier {
     type Layer = DomainLayer;
 }
 

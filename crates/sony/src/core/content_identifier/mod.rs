@@ -1,7 +1,8 @@
 pub mod error;
 
 use bytes::byte::Byte;
-use ddd::{DomainLayer, Layered, ValueObject};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 use std::fmt;
 
 pub use error::Error;
@@ -11,7 +12,7 @@ pub struct ContentIdentifier {
     bytes: [u8; ContentIdentifier::LENGTH],
 }
 
-impl Layered for ContentIdentifier {
+impl Layer for ContentIdentifier {
     type Layer = DomainLayer;
 }
 

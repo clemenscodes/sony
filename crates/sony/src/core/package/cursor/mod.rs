@@ -1,6 +1,7 @@
 use crate::core::package::Package;
 use crate::core::package::file::File;
-use ddd::{DomainLayer, Layered, ValueObject};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct Cursor<'package> {
@@ -8,7 +9,7 @@ pub struct Cursor<'package> {
     index: usize,
 }
 
-impl Layered for Cursor<'_> {
+impl Layer for Cursor<'_> {
     type Layer = DomainLayer;
 }
 

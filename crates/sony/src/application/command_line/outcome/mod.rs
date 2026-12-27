@@ -1,4 +1,4 @@
-use ddd::{Layered, PresentationLayer};
+use stack_domain_driven_design_core::layer::{Layer, PresentationLayer};
 use std::process::ExitCode;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -7,7 +7,7 @@ pub(crate) enum Outcome {
     Error,
 }
 
-impl Layered for Outcome {
+impl Layer for Outcome {
     type Layer = PresentationLayer;
 }
 

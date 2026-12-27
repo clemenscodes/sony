@@ -6,8 +6,9 @@ pub(super) use keyset::Keyset;
 
 use crate::core::executable::signed::executable::header::Header;
 use bytes::Integer;
-use ddd::{DomainLayer, Layered, ValueObject};
 use serde::{Deserialize, Serialize};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Default, Serialize, Deserialize)]
 #[serde(transparent)]
@@ -15,7 +16,7 @@ pub(super) struct Vault {
     keysets: Vec<Keyset>,
 }
 
-impl Layered for Vault {
+impl Layer for Vault {
     type Layer = DomainLayer;
 }
 

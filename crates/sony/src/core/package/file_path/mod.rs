@@ -3,7 +3,8 @@ pub mod error;
 pub use error::Error;
 
 use bytes::blob::Blob;
-use ddd::{DomainLayer, Layered, ValueObject};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 use std::fmt;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -11,7 +12,7 @@ pub struct FilePath {
     letters: String,
 }
 
-impl Layered for FilePath {
+impl Layer for FilePath {
     type Layer = DomainLayer;
 }
 

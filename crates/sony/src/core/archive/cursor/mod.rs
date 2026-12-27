@@ -5,7 +5,8 @@ use crate::core::archive::files::File;
 use crate::core::archive::manifest;
 use crate::core::archive::manifest::Manifest;
 use crate::core::archive::record::Digest;
-use ddd::{DomainLayer, Layered, ValueObject};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 
 pub use error::Error;
 
@@ -16,7 +17,7 @@ pub struct Cursor<'archive> {
     index: usize,
 }
 
-impl Layered for Cursor<'_> {
+impl Layer for Cursor<'_> {
     type Layer = DomainLayer;
 }
 

@@ -1,7 +1,8 @@
 use crate::core::archive::file_path::FilePath;
 use bytes::blob::Blob;
-use ddd::{DomainLayer, Layered, ValueObject};
 use serde::{Deserialize, Serialize};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct File {
@@ -9,7 +10,7 @@ pub struct File {
     bytes: Blob,
 }
 
-impl Layered for File {
+impl Layer for File {
     type Layer = DomainLayer;
 }
 

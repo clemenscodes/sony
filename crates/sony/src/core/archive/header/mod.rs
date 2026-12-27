@@ -8,8 +8,9 @@ use crate::core::archive::header::packer::Packer;
 use bytes::Bytes;
 use bytes::Integer;
 use bytes::blob::Blob;
-use ddd::{DomainLayer, Layered, ValueObject};
 use serde::{Deserialize, Serialize};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 
 pub(super) use error::Error;
 
@@ -24,7 +25,7 @@ pub(super) struct Header {
     flags: Bytes<4>,
 }
 
-impl Layered for Header {
+impl Layer for Header {
     type Layer = DomainLayer;
 }
 

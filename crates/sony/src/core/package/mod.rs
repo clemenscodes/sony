@@ -21,7 +21,8 @@ use aes::Aes128;
 use aes::cipher::{KeyIvInit, StreamCipher};
 use bytes::blob::Blob;
 use ctr::Ctr128BE;
-use ddd::{DomainLayer, Layered, ValueObject};
+use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
+use stack_domain_driven_design_core::value_object::ValueObject;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct Package {
@@ -31,7 +32,7 @@ pub struct Package {
     records: Vec<Record>,
 }
 
-impl Layered for Package {
+impl Layer for Package {
     type Layer = DomainLayer;
 }
 
