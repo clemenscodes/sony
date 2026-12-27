@@ -1,6 +1,6 @@
-pub(super) mod error;
+mod error;
 
-pub(super) use error::Error;
+pub use error::Error;
 
 use crate::core::content_identifier::ContentIdentifier;
 use bytes::Bytes;

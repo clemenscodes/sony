@@ -1,8 +1,8 @@
-pub mod error;
+mod error;
 
-mod kind;
+pub mod kind;
 
-pub(super) use error::Error;
+pub use error::Error;
 
 use crate::core::package::record::kind::Kind;
 use bytes::Bytes;

@@ -3,10 +3,10 @@ pub mod error;
 pub mod cursor;
 
 mod file;
-mod file_path;
-mod header;
-mod metadata;
-mod record;
+pub mod file_path;
+pub mod header;
+pub mod metadata;
+pub mod record;
 
 pub use cursor::Cursor;
 pub use error::Error;

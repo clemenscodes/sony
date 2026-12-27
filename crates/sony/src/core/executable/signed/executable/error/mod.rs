@@ -65,11 +65,12 @@ impl From<metadata::Error> for Error {
 mod tests {
     use super::*;
     use bytes::Integer;
+    use bytes::blob::Blob;
 
     #[test]
     fn a_file_that_is_no_signed_executable_is_shown_as_the_header_states_it() {
-        let text = String::from("ELF\0");
-        let header = header::Error::SignedExecutable { text };
+        let magic = Blob::from(b"ELF\0".as_slice());
+        let header = header::Error::SignedExecutable { magic };
 
         let error = Error::Header { header };
 

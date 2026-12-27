@@ -1,8 +1,8 @@
 pub mod error;
-mod header;
-mod license;
-mod metadata;
-mod vault;
+pub mod header;
+pub mod license;
+pub mod metadata;
+pub mod vault;
 
 use crate::core::executable::Executable;
 use crate::core::executable::signed::Signed;
@@ -896,8 +896,8 @@ mod tests {
 
         let executable = signed_bytes.try_decrypt();
 
-        let text = String::new();
-        let header = header::Error::SignedExecutable { text };
+        let magic = Blob::default();
+        let header = header::Error::SignedExecutable { magic };
         assert_eq!(executable.unwrap_err(), Error::Header { header });
     }
 

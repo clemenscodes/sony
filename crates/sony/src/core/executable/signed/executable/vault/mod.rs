@@ -1,7 +1,7 @@
-pub(super) mod error;
+mod error;
 mod keyset;
 
-pub(super) use error::Error;
+pub use error::Error;
 pub(super) use keyset::Keyset;
 
 use crate::core::executable::signed::executable::header::Header;

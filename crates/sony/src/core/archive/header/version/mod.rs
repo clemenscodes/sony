@@ -1,4 +1,4 @@
-pub(in crate::core::archive) mod error;
+mod error;
 
 use bytes::Integer;
 use serde::{Deserialize, Serialize};
@@ -6,7 +6,7 @@ use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 use stack_domain_driven_design_core::value_object::ValueObject;
 use std::fmt;
 
-pub(in crate::core::archive) use error::Error;
+pub use error::Error;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy, Serialize, Deserialize)]
 #[serde(

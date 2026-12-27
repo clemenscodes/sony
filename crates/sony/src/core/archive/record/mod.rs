@@ -1,5 +1,5 @@
 mod digest;
-pub(super) mod error;
+mod error;
 
 pub(super) use digest::Digest;
 
@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 use stack_domain_driven_design_core::value_object::ValueObject;
 
-pub(super) use error::Error;
+pub use error::Error;
 
 #[derive(
     Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy, Default, Serialize, Deserialize,

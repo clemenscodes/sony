@@ -1,4 +1,4 @@
-pub(super) mod error;
+mod error;
 
 use crate::core::archive::file_path::FilePath;
 use bytes::blob::Blob;
@@ -8,7 +8,7 @@ use stack_domain_driven_design_core::value_object::ValueObject;
 use std::fmt;
 use std::slice::Iter;
 
-pub(super) use error::Error;
+pub use error::Error;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Default, Serialize, Deserialize)]
 #[serde(transparent)]

@@ -1,6 +1,6 @@
 pub mod error;
 
-mod header;
+pub mod header;
 
 pub use error::Error;
 

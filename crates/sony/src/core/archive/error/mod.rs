@@ -71,6 +71,7 @@ impl From<manifest::Error> for Error {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bytes::blob::Blob;
 
     #[test]
     fn an_offset_that_is_no_multiple_of_the_alignment_is_shown_with_both() {
@@ -85,8 +86,8 @@ mod tests {
 
     #[test]
     fn a_file_that_is_no_archive_is_shown_as_the_header_states_it() {
-        let text = String::from("PSAF");
-        let header = header::Error::Archive { text };
+        let magic = Blob::from(*b"PSAF");
+        let header = header::Error::Archive { magic };
 
         let error = Error::Header { header };
 

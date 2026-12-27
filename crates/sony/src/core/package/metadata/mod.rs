@@ -1,8 +1,8 @@
-pub mod error;
+mod error;
 
-mod entry;
+pub mod entry;
 
-pub(super) use error::Error;
+pub use error::Error;
 
 use crate::core::package::header::Header;
 use crate::core::package::metadata::entry::Entry;

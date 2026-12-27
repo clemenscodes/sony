@@ -1,4 +1,4 @@
-pub(super) mod error;
+mod error;
 mod section;
 
 use crate::core::executable::signed::executable::header::Header;
@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 use stack_domain_driven_design_core::value_object::ValueObject;
 
-pub(super) use error::Error;
+pub use error::Error;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Default, Serialize, Deserialize)]
 pub(super) struct Metadata {

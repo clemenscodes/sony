@@ -1,4 +1,4 @@
-pub(super) mod error;
+mod error;
 
 use bytes::blob::Blob;
 use bytes::byte::Byte;
@@ -11,7 +11,7 @@ use stack_domain_driven_design_core::value_object::ValueObject;
 use std::io;
 use std::io::{Read, Write};
 
-pub(super) use error::Error;
+pub use error::Error;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Default, Serialize, Deserialize)]
 #[serde(transparent)]

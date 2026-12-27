@@ -1,12 +1,13 @@
 use crate::core::archive::header::packer;
 use crate::core::archive::header::version;
+use bytes::blob::Blob;
 use bytes::byte::Byte;
 use std::error;
 use std::fmt;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Error {
-    Archive { text: String },
+    Archive { magic: Blob },
     Length { bytes: usize },
     Letter { byte: Byte },
     Packer { packer: packer::Error },
@@ -16,7 +17,9 @@ pub enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Archive { text } => {
+            Self::Archive { magic } => {
+                let magic = Vec::<u8>::from(magic);
+                let text = String::from_utf8_lossy(&magic);
                 write!(
                     formatter,
                     "[SONY] an archive begins with PSAR and this one begins with {text}."
@@ -66,6 +69,7 @@ impl From<bytes::blob::Error> for Error {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bytes::Bytes;
     use bytes::Integer;
 
     #[test]
@@ -96,8 +100,8 @@ mod tests {
 
     #[test]
     fn a_packer_this_crate_cannot_unpack_is_shown_as_the_packer_states_it() {
-        let text = String::from("lzma");
-        let packer = packer::Error::Packer { text };
+        let packer = Bytes::from(*b"lzma");
+        let packer = packer::Error::Packer { packer };
 
         let error = Error::Packer { packer };
 
@@ -148,10 +152,10 @@ mod tests {
 
     #[test]
     fn an_error_of_a_packer_reaches_the_header_it_was_read_for() {
-        let text = String::from("lzma");
-        let packer = packer::Error::Packer { text };
+        let packer = Bytes::from(*b"lzma");
+        let packer = packer::Error::Packer { packer };
 
-        let error = Error::from(packer.clone());
+        let error = Error::from(packer);
 
         assert_eq!(error, Error::Packer { packer });
     }

@@ -2,12 +2,12 @@ pub mod error;
 pub mod files;
 
 pub mod cursor;
-mod file_path;
+pub mod file_path;
 
-mod block;
-mod header;
-mod manifest;
-mod record;
+pub mod block;
+pub mod header;
+pub mod manifest;
+pub mod record;
 
 pub use cursor::Cursor;
 pub use error::Error;
@@ -584,7 +584,7 @@ mod tests {
 
     #[test]
     fn a_file_that_does_not_begin_with_psar_is_no_archive_on_the_way_back_either() {
-        let text = String::from("PSAF");
+        let magic = Blob::from(*b"PSAF");
         let bytes = b"PSAF\0\0\0\0";
         let mut tokens = vec![Token::Seq {
             len: Some(bytes.len()),
@@ -592,7 +592,7 @@ mod tests {
         tokens.extend(bytes.iter().copied().map(Token::U8));
         tokens.push(Token::SeqEnd);
 
-        let error_text = header::Error::Archive { text }.to_string();
+        let error_text = header::Error::Archive { magic }.to_string();
 
         assert_de_tokens_error::<Archive>(&tokens, &error_text);
     }

@@ -1,6 +1,6 @@
-pub(super) mod error;
-mod packer;
-mod version;
+mod error;
+pub mod packer;
+pub mod version;
 
 pub(super) use version::Version;
 
@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 use stack_domain_driven_design_core::value_object::ValueObject;
 
-pub(super) use error::Error;
+pub use error::Error;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy, Serialize, Deserialize)]
 pub(super) struct Header {
@@ -93,11 +93,9 @@ impl TryFrom<&Blob> for Header {
     type Error = Error;
 
     fn try_from(archive: &Blob) -> Result<Self, Self::Error> {
-        let magic = archive.chunk(0, Self::MAGIC.len());
-        if magic != Some(Blob::from(Self::MAGIC)) {
-            let magic = Vec::<u8>::from(&magic.unwrap_or_default());
-            let text = String::from_utf8_lossy(&magic).to_string();
-            return Err(Error::Archive { text });
+        let magic = archive.chunk(0, Self::MAGIC.len()).unwrap_or_default();
+        if magic != Blob::from(Self::MAGIC) {
+            return Err(Error::Archive { magic });
         }
         let header_bytes = archive.try_bytes::<{ Header::LENGTH }>(0);
         let Ok(header_bytes) = header_bytes else {
@@ -226,8 +224,8 @@ mod tests {
 
         let header = Header::try_from(&archive);
 
-        let text = String::from("PSAF");
-        assert_eq!(header.unwrap_err(), Error::Archive { text });
+        let magic = Blob::from(*b"PSAF");
+        assert_eq!(header.unwrap_err(), Error::Archive { magic });
     }
 
     #[test]
@@ -322,7 +320,7 @@ mod tests {
 
     #[test]
     fn a_header_of_an_archive_packed_with_lzma_is_an_error_on_the_way_back_too() {
-        let text = String::from("lzma");
+        let packer = Bytes::from(*b"lzma");
         let tokens = [
             Token::Struct {
                 name: "Header",
@@ -344,7 +342,7 @@ mod tests {
             Token::TupleEnd,
         ];
 
-        let error_text = packer::Error::Packer { text }.to_string();
+        let error_text = packer::Error::Packer { packer }.to_string();
 
         assert_de_tokens_error::<Header>(&tokens, &error_text);
     }

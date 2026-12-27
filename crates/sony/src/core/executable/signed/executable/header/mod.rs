@@ -1,4 +1,4 @@
-pub(super) mod error;
+mod error;
 
 use bytes::Integer;
 use bytes::blob::Blob;
@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 use stack_domain_driven_design_core::value_object::ValueObject;
 
-pub(super) use error::Error;
+pub use error::Error;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy, Serialize, Deserialize)]
 pub(super) struct Header {
@@ -111,9 +111,7 @@ impl TryFrom<&Blob> for Header {
     fn try_from(signed_bytes: &Blob) -> Result<Self, Self::Error> {
         let magic = signed_bytes.chunk(0, Self::MAGIC.len()).unwrap_or_default();
         if magic != Blob::from(Self::MAGIC) {
-            let magic = Vec::<u8>::from(&magic);
-            let text = String::from_utf8_lossy(&magic).to_string();
-            return Err(Error::SignedExecutable { text });
+            return Err(Error::SignedExecutable { magic });
         }
         let header_bytes = signed_bytes.try_bytes::<{ Header::CEILING }>(0);
         let Ok(header_bytes) = header_bytes else {
@@ -171,8 +169,8 @@ mod tests {
 
         let header = Header::try_from(&signed_bytes);
 
-        let text = String::from("ELF\0");
-        assert_eq!(header.unwrap_err(), Error::SignedExecutable { text });
+        let magic = Blob::from(b"ELF\0".as_slice());
+        assert_eq!(header.unwrap_err(), Error::SignedExecutable { magic });
     }
 
     #[test]

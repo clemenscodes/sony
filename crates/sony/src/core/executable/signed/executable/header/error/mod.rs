@@ -1,16 +1,19 @@
+use bytes::blob::Blob;
 use std::error;
 use std::fmt;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Error {
-    SignedExecutable { text: String },
+    SignedExecutable { magic: Blob },
     Length { bytes: usize },
 }
 
 impl fmt::Display for Error {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::SignedExecutable { text } => {
+            Self::SignedExecutable { magic } => {
+                let magic = Vec::<u8>::from(magic);
+                let text = String::from_utf8_lossy(&magic);
                 write!(
                     formatter,
                     "[SONY] a signed executable begins with SCE and this one begins with {text}."

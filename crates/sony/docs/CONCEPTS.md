@@ -96,10 +96,10 @@ not a heap of types`, and this crate is the worked example there, because it did
 the other way first. Every concept publishes the `Error` it fails with, and there is
 no bare error at the edge of the crate.
 
-`files` is a module of its own and `file_path` is not, because `File`
-lives two below `archive` and a module publishes no further than its own child, while
-`FilePath` lives one below and a module opened around one type of
-its own name adds nothing.
+An error that contains the error of an inner concept opens that concept too, so a caller
+can name and match every error it receives: `archive::Error::Header` contains an
+`archive::header::Error`, and `archive::header::Error::Version` contains an
+`archive::header::version::Error`. The inner modules publish nothing but their errors.
 
 `Signed` is a trait and `SignedExecutable` is the file it is implemented for. The
 trait states what can be done with a file as Sony ships it and the struct is the file,

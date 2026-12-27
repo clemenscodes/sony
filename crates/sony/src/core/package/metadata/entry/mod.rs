@@ -1,6 +1,6 @@
-pub mod error;
+mod error;
 
-pub(super) use error::Error;
+pub use error::Error;
 
 use bytes::Integer;
 use bytes::blob::Blob;

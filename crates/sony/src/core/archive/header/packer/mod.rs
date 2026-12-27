@@ -1,12 +1,13 @@
-pub(super) mod error;
+mod error;
 
+use bytes::Bytes;
 use serde::de;
 use serde::{Deserialize, Deserializer, Serialize};
 use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 use stack_domain_driven_design_core::value_object::ValueObject;
 use std::fmt;
 
-pub(super) use error::Error;
+pub use error::Error;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy, Serialize)]
 #[serde(transparent)]
@@ -35,8 +36,8 @@ impl TryFrom<[u8; Packer::LENGTH]> for Packer {
 
     fn try_from(bytes: [u8; Packer::LENGTH]) -> Result<Self, Self::Error> {
         if bytes != Self::ZLIB {
-            let text = String::from_utf8_lossy(&bytes).to_string();
-            return Err(Error::Packer { text });
+            let packer = Bytes::from(bytes);
+            return Err(Error::Packer { packer });
         }
         Ok(Self { bytes })
     }
@@ -86,10 +87,10 @@ mod tests {
     fn an_archive_packed_with_lzma_is_an_error_by_name() {
         let bytes = *b"lzma";
 
-        let packer = Packer::try_from(bytes);
+        let outcome = Packer::try_from(bytes);
 
-        let text = String::from("lzma");
-        assert_eq!(packer.unwrap_err(), Error::Packer { text });
+        let packer = Bytes::from(bytes);
+        assert_eq!(outcome.unwrap_err(), Error::Packer { packer });
     }
 
     #[test]
