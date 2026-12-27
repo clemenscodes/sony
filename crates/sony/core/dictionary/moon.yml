@@ -1,0 +1,16 @@
+$schema: '../../../../.moon/cache/schemas/project.json'
+
+id: 'sony_core_dictionary'
+language: 'rust'
+stack: 'systems'
+layer: 'library'
+tags: ['crate', 'sony', 'domain']
+
+dependsOn:
+  - 'sony_core_identifier'
+  - 'sony_core_name'
+
+tasks:
+  sources:
+    inputs:
+      - 'assets/**/*'

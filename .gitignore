@@ -1,6 +1,4 @@
-.direnv
-/result
-/result-*
-/.moon/cache
-/build
 /target
+/result*
+/.direnv
+/.moon/cache

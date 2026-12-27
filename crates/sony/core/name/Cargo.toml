@@ -1,0 +1,20 @@
+[package]
+name = "sony_core_name"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The name of a function a module exports."
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+domain_driven_design_core.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_test.workspace = true

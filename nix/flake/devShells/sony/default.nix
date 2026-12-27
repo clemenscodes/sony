@@ -1,52 +1,52 @@
 {
-  cargo-llvm-cov,
   cargo-nextest,
-  rustToolchain,
   deadnix,
+  formatter,
+  gates,
   git,
-  host,
   jq,
+  llvmPackages_22,
   mdbook,
   mkShellNoCC,
   moon,
   nil,
-  nixfmt-tree,
-  ripgrep,
+  nixfmt,
+  rust-formatter,
+  rust-language-server,
+  rustToolchain,
+  shellcheck,
   statix,
+  test-processes,
 }:
 mkShellNoCC {
   name = "sony";
 
   packages = [
-    cargo-llvm-cov
+    rust-formatter
+    rust-language-server
     cargo-nextest
-    deadnix
-    git
     jq
+    deadnix
+    formatter
+    gates
+    git
+    llvmPackages_22.llvm
     mdbook
     moon
     nil
-    nixfmt-tree
-    ripgrep
+    nixfmt
     rustToolchain
+    shellcheck
     statix
   ];
 
-  CARGO_TERM_COLOR = "always";
+  RUSTFMT = "${rust-formatter}/bin/rustfmt";
 
-  CARGO_NET_GIT_FETCH_WITH_CLI = "true";
-
-  RUST_SRC_PATH = "${rustToolchain}/lib/rustlib/src/rust/library";
-
-  LLVM_COV = "${rustToolchain}/lib/rustlib/${host}/bin/llvm-cov";
-
-  LLVM_PROFDATA = "${rustToolchain}/lib/rustlib/${host}/bin/llvm-profdata";
+  NATIVE_TEST_RUNNER = "${test-processes}/bin/test-processes";
 
   shellHook = ''
-    if [ -d .moon ]; then
-      moon sync hooks >/dev/null
-      moon sync config-schemas >/dev/null
-      moon sync projects >/dev/null
-    fi
+    git config hook.commit_gate.event commit-msg
+    git config hook.commit_gate.command "${gates}/bin/gates commit"
+    moon sync > /dev/null
   '';
 }

@@ -1,0 +1,25 @@
+[package]
+name = "sony_core_executable"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The signed executable of the console and the executable inside it."
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+aes.workspace = true
+bytes.workspace = true
+cbc.workspace = true
+ctr.workspace = true
+domain_driven_design_core.workspace = true
+flate2.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_test.workspace = true

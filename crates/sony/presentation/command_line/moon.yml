@@ -1,0 +1,10 @@
+$schema: '../../../../.moon/cache/schemas/project.json'
+
+id: 'sony_presentation_command_line'
+language: 'rust'
+stack: 'systems'
+layer: 'application'
+tags: ['crate', 'sony', 'presentation']
+
+dependsOn:
+  - 'sony_application'

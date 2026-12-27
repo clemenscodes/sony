@@ -1,0 +1,19 @@
+[package]
+name = "sony_presentation_command_line"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The command line of sony: it prints the identifier of a name and the name of an identifier."
+
+[[bin]]
+name = "sony_presentation_command_line"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+clap.workspace = true
+domain_driven_design_core.workspace = true
+sony_application.workspace = true

@@ -1,0 +1,13 @@
+[foreign_names]
+"crates/sony/core/dictionary/assets/names.txt" = [
+  "cellHttpClientGetKeepAlive", "cellHttpClientGetPerHostKeepAliveMax", "cellHttpClientSetKeepAlive",
+  "cellHttpClientSetPerHostKeepAliveMax", "cellSnd3SetSustainHold", "cellSnd3VoiceSetSustainHold",
+]
+
+[languages]
+cmac = ["verify_slice"]
+flate2 = ["ZlibDecoder", "ZlibEncoder"]
+serde_test = [
+  "Seq", "SeqEnd", "Token", "Tuple", "TupleEnd", "assert_de_tokens", "assert_de_tokens_error", "assert_tokens",
+]
+sha1 = ["Digest"]

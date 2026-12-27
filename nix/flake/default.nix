@@ -7,38 +7,70 @@
     let
       pkgs = import inputs.nixpkgs {
         inherit system;
-        overlays = [ inputs.rust-overlay.overlays.default ];
+        overlays = [
+          inputs.rust-overlay.overlays.default
+          (import ./overlays)
+        ];
       };
-      inherit (pkgs) callPackages;
+
       inherit (inputs) self;
 
-      host = "x86_64-unknown-linux-gnu";
+      rustToolchain = pkgs.rust-bin.fromRustupToolchainFile ../../rust-toolchain.toml;
 
-      rustToolchain = pkgs.callPackage ./packages/rustToolchain { pinned = ../../rust-toolchain.toml; };
-      craneLib = (inputs.crane.mkLib pkgs).overrideToolchain rustToolchain;
+      craneLibrary = (inputs.crane.mkLib pkgs).overrideToolchain rustToolchain;
+
+      crateSource = import ../lib/crate_source {
+        inherit (pkgs) lib;
+        inherit self;
+      };
+
+      cratePaths = import ../lib/crate_paths {
+        inherit (pkgs) lib;
+        inherit self;
+      };
+
+      crateDefinition =
+        directory:
+        let
+          crate = import ../../${directory}/nix // {
+            inherit directory;
+          };
+        in
+        crate // { paths = cratePaths crate; };
+
+      crates = map crateDefinition (
+        pkgs.lib.filter (pkgs.lib.hasPrefix "crates/") (pkgs.lib.importTOML ../../Cargo.toml)
+        .workspace.members
+      );
 
       formatter = pkgs.nixfmt-tree;
 
-      packages = callPackages ./packages {
-        inherit rustToolchain;
+      packages = {
+        gates = pkgs.callPackage ./packages/gates {
+          inherit craneLibrary;
+          lockFile = ../../Cargo.lock;
+        };
       };
 
-      devShells = callPackages ./devShells {
-        inherit
-          host
-          rustToolchain
-          ;
+      devShells = {
+        default = pkgs.callPackage ./devShells/sony {
+          inherit formatter rustToolchain;
+          inherit (packages) gates;
+        };
       };
 
-      checks = callPackages ./checks {
+      checks = pkgs.callPackages ./checks {
         inherit
-          craneLib
-          host
-          packages
+          craneLibrary
+          crateSource
+          crates
           self
-          rustToolchain
           ;
-        shells = builtins.attrNames devShells;
+        inherit (packages) gates;
+        outputNames =
+          map (name: "${name} package") (pkgs.lib.attrNames packages)
+          ++ map (name: "${name} shell") (pkgs.lib.attrNames devShells)
+          ++ [ "formatter formatter" ];
       };
     in
     {
@@ -46,8 +78,8 @@
 
       inherit
         formatter
-        devShells
         packages
+        devShells
         checks
         ;
     };

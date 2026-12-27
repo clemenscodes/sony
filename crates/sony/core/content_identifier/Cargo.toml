@@ -1,0 +1,17 @@
+[package]
+name = "sony_core_content_identifier"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The identifier of a content, which a package and a protected file both name."
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+bytes.workspace = true
+domain_driven_design_core.workspace = true

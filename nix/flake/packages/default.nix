@@ -1,6 +1,0 @@
-{
-  rustToolchain,
-}:
-{
-  inherit rustToolchain;
-}

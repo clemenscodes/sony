@@ -1,0 +1,20 @@
+[package]
+name = "sony_core_package"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The package a console installs: its header, its metadata and its files."
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+aes.workspace = true
+bytes.workspace = true
+ctr.workspace = true
+domain_driven_design_core.workspace = true
+sony_core_content_identifier.workspace = true

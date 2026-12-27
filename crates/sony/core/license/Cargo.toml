@@ -1,0 +1,18 @@
+[package]
+name = "sony_core_license"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The license of a content and the klicensee it yields."
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+aes.workspace = true
+bytes.workspace = true
+domain_driven_design_core.workspace = true

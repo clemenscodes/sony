@@ -1,0 +1,23 @@
+[package]
+name = "sony_core_identifier"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The identifier a module table writes for the name of a function."
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+bytes.workspace = true
+domain_driven_design_core.workspace = true
+serde.workspace = true
+sha1.workspace = true
+sony_core_name.workspace = true
+
+[dev-dependencies]
+serde_test.workspace = true

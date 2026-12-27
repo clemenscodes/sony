@@ -1,5 +1,5 @@
 {
-  description = "sony";
+  description = "Sony";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

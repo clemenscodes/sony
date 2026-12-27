@@ -1,0 +1,12 @@
+$schema: '../../../.moon/cache/schemas/project.json'
+
+id: 'sony_application'
+language: 'rust'
+stack: 'systems'
+layer: 'library'
+tags: ['crate', 'sony', 'application']
+
+dependsOn:
+  - 'sony_core_dictionary'
+  - 'sony_core_identifier'
+  - 'sony_core_name'

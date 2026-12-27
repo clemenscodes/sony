@@ -1,0 +1,22 @@
+[package]
+name = "sony_core_dictionary"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Every name this repository knows, under the identifier it yields."
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+domain_driven_design_core.workspace = true
+serde.workspace = true
+sony_core_identifier.workspace = true
+sony_core_name.workspace = true
+
+[dev-dependencies]
+serde_test.workspace = true

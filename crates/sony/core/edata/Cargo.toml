@@ -1,0 +1,21 @@
+[package]
+name = "sony_core_edata"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The protected file only a license opens."
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+aes.workspace = true
+bytes.workspace = true
+cmac.workspace = true
+domain_driven_design_core.workspace = true
+sony_core_content_identifier.workspace = true
+sony_core_license.workspace = true

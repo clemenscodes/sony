@@ -1,52 +1,42 @@
 # sony
 
-The repository of the crate `sony`, being what one platform holder decided, as far as it
-can be derived, and the gates that keep it honest. What the crate is, is in
-[`crates/sony`](./crates/sony/README.md) and its book.
+The formats Sony decided for the PlayStation 3, as crates of Rust: the archive of a game, the package of a
+purchase with its license and its protected files, the signed executable, and the identifier a module
+exports a function under. Every byte is read and written here, and no file is opened: a caller hands in
+the bytes.
 
-## Working
+## Using it
 
-Everything runs from the development shell, and every action goes through moon.
+```toml
+[workspace.dependencies]
+bytes = { git = "https://github.com/clemenscodes/bytes", tag = "v0.0.3" }
+sony_core_archive = { git = "https://github.com/clemenscodes/sony", tag = "v0.0.7" }
+```
+
+Every format is a crate of its own, and a project depends on the ones it reads.
+
+| Crate | What it reads |
+|---|---|
+| [`sony_core_archive`](crates/sony/core/archive/README.md) | The archive of a game, `psarc` |
+| [`sony_core_package`](crates/sony/core/package/README.md) | The package of a purchase, `pkg` |
+| [`sony_core_license`](crates/sony/core/license/README.md) | The license of a purchase, `rap` |
+| [`sony_core_edata`](crates/sony/core/edata/README.md) | The protected file of a purchase, `edat` |
+| [`sony_core_executable`](crates/sony/core/executable/README.md) | The signed executable, `EBOOT.BIN` |
+| [`sony_core_content_identifier`](crates/sony/core/content_identifier/README.md) | The name of the content of a purchase |
+| [`sony_core_name`](crates/sony/core/name/README.md) | The name of a function |
+| [`sony_core_identifier`](crates/sony/core/identifier/README.md) | The identifier a name yields |
+| [`sony_core_dictionary`](crates/sony/core/dictionary/README.md) | The names of identifiers |
+
+[`sony_presentation_command_line`](crates/sony/presentation/command_line/README.md) is the program that
+derives and resolves identifiers.
+
+## Working on it
 
 ```
 nix develop
-moon run :ci
+cargo nextest run --profile debug
+moon ci --downstream deep --include-relations
 ```
 
-`moon run :ci` runs the checks of the crate and every gate. Each check of the flake is a
-task of its own, so a change reruns only what it really touches. A task is named for the
-tool it runs, so `cargo/check`, `cargo/clippy`, `cargo/nextest/debug`, `cargo/doc`,
-`nix/build` and `nix/build/coverage`.
-
-Tests run under nextest and never under `cargo test`. There are two profiles in
-`.config/nextest.toml` and a task for each. `cargo/nextest/debug` stops at the first
-failure and prints it at once, which is the loop to run while working.
-`cargo/nextest/release` runs every test whatever fails and repeats each failure at the
-end, which is what `ci` and the crate gate of the flake run.
-
-```
-moon run sony:cargo/nextest/debug
-moon run sony:cargo/clippy
-moon run sony:mdbook/serve
-```
-
-## The gates
-
-Every rule of this repository is a gate of the flake that refuses the tree, and
-`docs/OUTPUTS.md` names every one of them.
-
-```
-nix flake check                                     every gate
-nix build --no-link .#checks.x86_64-linux.word      one of them
-moon run workspace:nix/build/word                   the same through moon
-```
-
-## Where things are
-
-```
-crates    the crate
-docs      the outputs of the flake
-nix       the flake, one directory per output
-.moon     the task definitions every project inherits
-.config   what a tool reads, being the nextest profiles
-```
+The last command is the gate of the tree. `CLAUDE.md` and the files directly in `docs` state the rules:
+`STYLE.md`, `ARCHITECTURE.md`, `GATES.md`, `TOOLCHAIN.md`, `OUTPUTS.md` and `ROADMAP.md`.
