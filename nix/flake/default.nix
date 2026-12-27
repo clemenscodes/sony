@@ -15,6 +15,8 @@
 
       inherit (inputs) self;
 
+      inherit (inputs.rust-harness-gates.packages.${system}) gates;
+
       rustToolchain = pkgs.rust-bin.fromRustupToolchainFile ../../rust-toolchain.toml;
 
       craneLibrary = (inputs.crane.mkLib pkgs).overrideToolchain rustToolchain;
@@ -45,17 +47,11 @@
 
       formatter = pkgs.nixfmt-tree;
 
-      packages = {
-        gates = pkgs.callPackage ./packages/gates {
-          inherit craneLibrary;
-          lockFile = ../../Cargo.lock;
-        };
-      };
+      packages = { };
 
       devShells = {
         default = pkgs.callPackage ./devShells/sony {
-          inherit formatter rustToolchain;
-          inherit (packages) gates;
+          inherit formatter gates rustToolchain;
         };
       };
 
@@ -64,9 +60,9 @@
           craneLibrary
           crateSource
           crates
+          gates
           self
           ;
-        inherit (packages) gates;
         outputNames =
           map (name: "${name} package") (pkgs.lib.attrNames packages)
           ++ map (name: "${name} shell") (pkgs.lib.attrNames devShells)
