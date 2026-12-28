@@ -1,15 +1,12 @@
-mod error;
-
-pub use error::KindError;
-
-use bytes::Bytes;
-use bytes::Integer;
-use domain_driven_design_core::layer::{DomainLayer, Layer};
-use domain_driven_design_core::value_object::ValueObject;
+use crate::record::RecordError;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
+use domain_driven_design_application::value_object::ValueObject;
+use sony_core_field::Field;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
-pub(super) struct Kind {
-    bytes: Bytes<4>,
+pub(crate) enum Kind {
+    Directory,
+    File,
 }
 
 impl Layer for Kind {
@@ -22,41 +19,30 @@ impl Kind {
     const DIRECTORY: u8 = 4;
     const FILE: u8 = 3;
     const FILES: [u8; 4] = [1, 2, Kind::FILE, 9];
-
-    pub(super) fn bytes(&self) -> Bytes<4> {
-        self.bytes
-    }
-
-    pub(super) fn is_directory(&self) -> bool {
-        Self::letter(self) == Self::DIRECTORY
-    }
-
-    fn letter(kind: &Self) -> u8 {
-        let bytes = <[u8; 4]>::from(kind.bytes);
-        bytes[3]
-    }
 }
 
-impl Default for Kind {
-    fn default() -> Self {
-        let bytes = Bytes::from([0, 0, 0, Self::FILE]);
-        Self { bytes }
-    }
-}
+impl TryFrom<Field<4>> for Kind {
+    type Error = RecordError;
 
-impl TryFrom<Bytes<4>> for Kind {
-    type Error = KindError;
-
-    fn try_from(bytes: Bytes<4>) -> Result<Self, Self::Error> {
-        let kind = Self { bytes };
-        let letter = Self::letter(&kind);
-        let file = Self::FILES.contains(&letter);
-        let directory = letter == Self::DIRECTORY;
-        if !file && !directory {
-            let kind = Integer::from(bytes);
-            return Err(KindError::Kind { kind });
+    fn try_from(field: Field<4>) -> Result<Self, Self::Error> {
+        let [_, _, _, letter] = *field.bytes();
+        if letter == Self::DIRECTORY {
+            return Ok(Self::Directory);
         }
-        Ok(kind)
+        if Self::FILES.contains(&letter) {
+            return Ok(Self::File);
+        }
+        let kind = u32::from(field);
+        Err(RecordError::Kind { kind })
+    }
+}
+
+impl From<Kind> for u8 {
+    fn from(kind: Kind) -> Self {
+        match kind {
+            Kind::Directory => Kind::DIRECTORY,
+            Kind::File => Kind::FILE,
+        }
     }
 }
 
@@ -65,39 +51,22 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_kind_of_a_file_a_package_brought_is_no_directory() {
-        let bytes = Bytes::from([0x00, 0x00, 0x00, 0x03]);
+    fn a_kind_goes_out_to_its_byte_and_comes_back_the_same() {
+        let kinds = [Kind::Directory, Kind::File];
 
-        let kind = Kind::try_from(bytes).unwrap();
+        let bytes = kinds.map(u8::from);
 
-        assert!(!kind.is_directory());
+        let kinds_copy = bytes.map(|byte| Kind::try_from(Field::from([byte].as_slice())));
+        assert_eq!(kinds_copy, kinds.map(Ok));
     }
 
     #[test]
-    fn the_kind_a_package_writes_for_a_directory_is_one() {
-        let bytes = Bytes::from([0x00, 0x00, 0x00, 0x04]);
+    fn a_kind_no_package_has_is_an_error() {
+        let field = Field::from([0x80, 0, 0, 5].as_slice());
 
-        let kind = Kind::try_from(bytes).unwrap();
+        let kind = Kind::try_from(field);
 
-        assert!(kind.is_directory());
-    }
-
-    #[test]
-    fn a_kind_has_the_flags_the_package_wrote_beside_it() {
-        let bytes = Bytes::from([0x80, 0x00, 0x00, 0x03]);
-
-        let kind = Kind::try_from(bytes).unwrap();
-
-        assert_eq!(kind.bytes(), bytes);
-    }
-
-    #[test]
-    fn a_kind_this_repository_has_never_read_is_an_error() {
-        let bytes = Bytes::from([0x00, 0x00, 0x00, 0x07]);
-
-        let outcome = Kind::try_from(bytes);
-
-        let kind = Integer::from([0x00, 0x00, 0x00, 0x07]);
-        assert_eq!(outcome.unwrap_err(), KindError::Kind { kind });
+        let error = RecordError::Kind { kind: 0x80000005 };
+        assert_eq!(kind.unwrap_err(), error);
     }
 }

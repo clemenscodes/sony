@@ -3,19 +3,28 @@ resolver = "3"
 members = [
   "crates/sony/application",
   "crates/sony/core/archive",
+  "crates/sony/core/blob",
   "crates/sony/core/content_identifier",
   "crates/sony/core/dictionary",
   "crates/sony/core/edata",
   "crates/sony/core/executable",
+  "crates/sony/core/field",
   "crates/sony/core/identifier",
   "crates/sony/core/license",
   "crates/sony/core/name",
   "crates/sony/core/package",
+  "crates/sony/infrastructure/authentication_code/cmac",
+  "crates/sony/infrastructure/block_cipher/aes",
+  "crates/sony/infrastructure/chain_cipher/cbc",
+  "crates/sony/infrastructure/compression/flate2",
+  "crates/sony/infrastructure/message_digest/sha1",
+  "crates/sony/infrastructure/path_digest/md5",
+  "crates/sony/infrastructure/stream_cipher/ctr",
   "crates/sony/presentation/command_line",
 ]
 
 [workspace.package]
-version = "0.0.8"
+version = "0.0.9"
 edition = "2024"
 publish = false
 license = "MIT"
@@ -30,27 +39,33 @@ name = "sony"
 
 [workspace.dependencies]
 aes = "=0.9.3"
-bytes = { git = "https://github.com/clemenscodes/bytes", tag = "v0.0.3" }
 cbc = "=0.2.1"
 clap = { version = "=4.6.6", features = ["derive", "env", "string"] }
 cmac = "=0.8.0"
 ctr = "=0.10.1"
-domain_driven_design_core = { git = "https://github.com/clemenscodes/ddd" }
+domain_driven_design_application = { git = "https://github.com/clemenscodes/ddd" }
 flate2 = { version = "=1.1.11", default-features = false, features = ["zlib"] }
 md-5 = "=0.11.0"
-serde = { version = "=1.0.230", features = ["derive"] }
-serde_test = "=1.0.177"
 sha1 = "=0.11.0"
 sony_application = { path = "crates/sony/application" }
 sony_core_archive = { path = "crates/sony/core/archive" }
+sony_core_blob = { path = "crates/sony/core/blob" }
 sony_core_content_identifier = { path = "crates/sony/core/content_identifier" }
 sony_core_dictionary = { path = "crates/sony/core/dictionary" }
 sony_core_edata = { path = "crates/sony/core/edata" }
 sony_core_executable = { path = "crates/sony/core/executable" }
+sony_core_field = { path = "crates/sony/core/field" }
 sony_core_identifier = { path = "crates/sony/core/identifier" }
 sony_core_license = { path = "crates/sony/core/license" }
 sony_core_name = { path = "crates/sony/core/name" }
 sony_core_package = { path = "crates/sony/core/package" }
+sony_infrastructure_authentication_code_cmac = { path = "crates/sony/infrastructure/authentication_code/cmac" }
+sony_infrastructure_block_cipher_aes = { path = "crates/sony/infrastructure/block_cipher/aes" }
+sony_infrastructure_chain_cipher_cbc = { path = "crates/sony/infrastructure/chain_cipher/cbc" }
+sony_infrastructure_compression_flate2 = { path = "crates/sony/infrastructure/compression/flate2" }
+sony_infrastructure_message_digest_sha1 = { path = "crates/sony/infrastructure/message_digest/sha1" }
+sony_infrastructure_path_digest_md5 = { path = "crates/sony/infrastructure/path_digest/md5" }
+sony_infrastructure_stream_cipher_ctr = { path = "crates/sony/infrastructure/stream_cipher/ctr" }
 
 [profile.release]
 codegen-units = 1

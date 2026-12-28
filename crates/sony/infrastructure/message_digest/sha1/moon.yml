@@ -1,0 +1,10 @@
+$schema: '../../../../../.moon/cache/schemas/project.json'
+
+id: 'sony_infrastructure_message_digest_sha1'
+language: 'rust'
+stack: 'systems'
+layer: 'library'
+tags: ['crate', 'sony', 'infrastructure']
+
+dependsOn:
+  - 'sony_application'

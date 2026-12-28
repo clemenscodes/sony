@@ -1,0 +1,10 @@
+$schema: '../../../../../.moon/cache/schemas/project.json'
+
+id: 'sony_infrastructure_authentication_code_cmac'
+language: 'rust'
+stack: 'systems'
+layer: 'library'
+tags: ['crate', 'sony', 'infrastructure']
+
+dependsOn:
+  - 'sony_application'

@@ -1,23 +1,22 @@
 mod error;
-
-pub mod kind;
+mod kind;
 
 pub use error::RecordError;
 
+use crate::file::path::FilePath;
 use crate::record::kind::Kind;
-use bytes::Bytes;
-use bytes::Integer;
-use domain_driven_design_core::layer::{DomainLayer, Layer};
-use domain_driven_design_core::value_object::ValueObject;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
+use domain_driven_design_application::value_object::ValueObject;
+use sony_core_field::Field;
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
-pub(super) struct Record {
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct Record {
+    kind: Kind,
     name_offset: usize,
     name_length: usize,
     offset: usize,
     length: usize,
-    kind: Kind,
-    padding: Bytes<4>,
+    path: Option<FilePath>,
 }
 
 impl Layer for Record {
@@ -27,129 +26,93 @@ impl Layer for Record {
 impl ValueObject for Record {}
 
 impl Record {
-    pub(super) const LENGTH: usize = 0x20;
+    pub(crate) const LENGTH: usize = 0x20;
 
-    pub(super) fn name_offset(&self) -> usize {
+    pub(crate) fn name_offset(&self) -> usize {
         self.name_offset
     }
 
-    pub(super) fn name_length(&self) -> usize {
+    pub(crate) fn name_length(&self) -> usize {
         self.name_length
     }
 
-    pub(super) fn offset(&self) -> usize {
+    pub(crate) fn offset(&self) -> usize {
         self.offset
     }
 
-    pub(super) fn length(&self) -> usize {
+    pub(crate) fn length(&self) -> usize {
         self.length
     }
 
-    pub(super) fn is_directory(&self) -> bool {
-        self.kind.is_directory()
+    pub(crate) fn is_directory(&self) -> bool {
+        self.kind == Kind::Directory
+    }
+
+    pub(crate) fn maybe_path(&self) -> Option<&FilePath> {
+        self.path.as_ref()
+    }
+
+    pub(crate) fn write_path(self, file_path: FilePath) -> Self {
+        let path = Some(file_path);
+        Self { path, ..self }
     }
 }
 
-impl From<(usize, usize, usize, usize)> for Record {
-    fn from((name_offset, name_length, offset, length): (usize, usize, usize, usize)) -> Self {
-        let kind = Kind::default();
-        let padding = Bytes::default();
+impl From<(FilePath, usize, usize, usize)> for Record {
+    fn from((path, name_offset, offset, length): (FilePath, usize, usize, usize)) -> Self {
+        let kind = Kind::File;
+        let name_length = path.letters().len();
+        let path = Some(path);
         Self {
+            kind,
             name_offset,
             name_length,
             offset,
             length,
-            kind,
-            padding,
+            path,
         }
     }
 }
 
 impl From<&Record> for [u8; Record::LENGTH] {
     fn from(record: &Record) -> Self {
+        let name_offset: Field<4> = Field::from(record.name_offset);
+        let name_length: Field<4> = Field::from(record.name_length);
+        let offset: Field<8> = Field::from(record.offset);
+        let length: Field<8> = Field::from(record.length);
         let mut bytes = [0; Record::LENGTH];
-        let name_offset = record.name_offset as u32;
-        let name_length = record.name_length as u32;
-        bytes[0x00..0x04].copy_from_slice(&name_offset.to_be_bytes());
-        bytes[0x04..0x08].copy_from_slice(&name_length.to_be_bytes());
-        let offset = record.offset as u64;
-        let length = record.length as u64;
-        bytes[0x08..0x10].copy_from_slice(&offset.to_be_bytes());
-        bytes[0x10..0x18].copy_from_slice(&length.to_be_bytes());
-        let kind = <[u8; 4]>::from(record.kind.bytes());
-        let padding = <[u8; 4]>::from(record.padding);
-        bytes[0x18..0x1C].copy_from_slice(&kind);
-        bytes[0x1C..0x20].copy_from_slice(&padding);
+        bytes[0x00..0x04].copy_from_slice(name_offset.bytes());
+        bytes[0x04..0x08].copy_from_slice(name_length.bytes());
+        bytes[0x08..0x10].copy_from_slice(offset.bytes());
+        bytes[0x10..0x18].copy_from_slice(length.bytes());
+        bytes[0x1B] = u8::from(record.kind);
         bytes
     }
 }
 
-impl TryFrom<[u8; Record::LENGTH]> for Record {
+impl TryFrom<&Field<{ Record::LENGTH }>> for Record {
     type Error = RecordError;
 
-    fn try_from(record_bytes: [u8; Record::LENGTH]) -> Result<Self, Self::Error> {
-        let mut field_bytes = [0; 4];
-        field_bytes.copy_from_slice(&record_bytes[0x00..0x04]);
-        let name_offset = Integer::from(field_bytes);
-        field_bytes.copy_from_slice(&record_bytes[0x04..0x08]);
-        let name_length = Integer::from(field_bytes);
+    fn try_from(field: &Field<{ Record::LENGTH }>) -> Result<Self, Self::Error> {
+        let record_bytes = field.bytes();
+        let kind: Field<4> = Field::from(&record_bytes[0x18..0x1C]);
+        let kind = Kind::try_from(kind)?;
+        let name_offset: Field<4> = Field::from(&record_bytes[0x00..0x04]);
         let name_offset = usize::from(name_offset);
+        let name_length: Field<4> = Field::from(&record_bytes[0x04..0x08]);
         let name_length = usize::from(name_length);
-        let mut word_bytes = [0; 8];
-        word_bytes.copy_from_slice(&record_bytes[0x08..0x10]);
-        let offset = Integer::from(word_bytes);
-        word_bytes.copy_from_slice(&record_bytes[0x10..0x18]);
-        let length = Integer::from(word_bytes);
+        let offset: Field<8> = Field::from(&record_bytes[0x08..0x10]);
         let offset = usize::from(offset);
+        let length: Field<8> = Field::from(&record_bytes[0x10..0x18]);
         let length = usize::from(length);
-        field_bytes.copy_from_slice(&record_bytes[0x18..0x1C]);
-        let kind = Kind::try_from(Bytes::from(field_bytes))?;
-        field_bytes.copy_from_slice(&record_bytes[0x1C..Self::LENGTH]);
-        let padding = Bytes::from(field_bytes);
+        let path = None;
         Ok(Self {
+            kind,
             name_offset,
             name_length,
             offset,
             length,
-            kind,
-            padding,
+            path,
         })
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_record_names_where_its_name_is_and_where_its_file_is() {
-        let mut record = [0; Record::LENGTH];
-        record[0x00..0x04].copy_from_slice(&u32::to_be_bytes(0x40));
-        record[0x04..0x08].copy_from_slice(&u32::to_be_bytes(7));
-        record[0x08..0x10].copy_from_slice(&u64::to_be_bytes(0x80));
-        record[0x10..0x18].copy_from_slice(&u64::to_be_bytes(1024));
-        record[0x18..0x1C].copy_from_slice(&u32::to_be_bytes(3));
-
-        let record = Record::try_from(record).unwrap();
-
-        assert_eq!(record.name_offset(), 0x40);
-        assert_eq!(record.name_length(), 7);
-        assert_eq!(record.offset(), 0x80);
-        assert_eq!(record.length(), 1024);
-    }
-
-    #[test]
-    fn a_record_is_read_back_as_the_bytes_it_came_from() {
-        let mut bytes = [0; Record::LENGTH];
-        bytes[0x00..0x04].copy_from_slice(&u32::to_be_bytes(0x40));
-        bytes[0x04..0x08].copy_from_slice(&u32::to_be_bytes(7));
-        bytes[0x08..0x10].copy_from_slice(&u64::to_be_bytes(0x80));
-        bytes[0x10..0x18].copy_from_slice(&u64::to_be_bytes(1024));
-        bytes[0x18..0x1C].copy_from_slice(&u32::to_be_bytes(3));
-
-        let record = Record::try_from(bytes).unwrap();
-
-        let bytes_copy = <[u8; Record::LENGTH]>::from(&record);
-        assert_eq!(bytes_copy, bytes);
     }
 }

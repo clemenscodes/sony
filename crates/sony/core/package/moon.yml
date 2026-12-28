@@ -7,4 +7,6 @@ layer: 'library'
 tags: ['crate', 'sony', 'domain']
 
 dependsOn:
+  - 'sony_core_blob'
   - 'sony_core_content_identifier'
+  - 'sony_core_field'

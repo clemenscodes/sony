@@ -1,11 +1,13 @@
-pub mod error;
+#![no_std]
 
-use bytes::byte::Byte;
-use domain_driven_design_core::layer::{DomainLayer, Layer};
-use domain_driven_design_core::value_object::ValueObject;
-use std::fmt;
+mod error;
 
 pub use error::ContentIdentifierError;
+
+use core::fmt;
+use core::fmt::Write;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
+use domain_driven_design_application::value_object::ValueObject;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
 pub struct ContentIdentifier {
@@ -40,12 +42,9 @@ impl TryFrom<[u8; ContentIdentifier::LENGTH]> for ContentIdentifier {
     type Error = ContentIdentifierError;
 
     fn try_from(bytes: [u8; ContentIdentifier::LENGTH]) -> Result<Self, Self::Error> {
+        let letters = Self::FIRST_LETTER..=Self::LAST_LETTER;
         for byte in bytes {
-            let zero = byte == 0;
-            let letters = Self::FIRST_LETTER..=Self::LAST_LETTER;
-            let letter = letters.contains(&byte);
-            if !zero && !letter {
-                let byte = Byte::from(byte);
+            if byte != 0 && !letters.contains(&byte) {
                 return Err(ContentIdentifierError::Letter { byte });
             }
         }
@@ -55,71 +54,49 @@ impl TryFrom<[u8; ContentIdentifier::LENGTH]> for ContentIdentifier {
 
 impl fmt::Display for ContentIdentifier {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let index = self.bytes.iter().position(|byte| *byte == 0);
-        let index = index.unwrap_or(Self::LENGTH);
-        let letters = self.bytes.get(..index).unwrap_or_default();
-        let letters = String::from_utf8_lossy(letters);
-        fmt::Display::fmt(&letters, formatter)
+        let letters = self.bytes.iter().take_while(|byte| **byte != 0);
+        letters
+            .copied()
+            .map(char::from)
+            .try_for_each(|letter| formatter.write_char(letter))
     }
 }
 
 #[cfg(test)]
 mod tests {
+    extern crate alloc;
+
     use super::*;
+    use alloc::string::ToString;
 
     #[test]
-    fn the_content_identifier_of_the_golden_weapons_pack_is_shown_as_its_letters() {
+    fn a_content_identifier_reads_as_the_letters_in_front_of_its_zeroes() {
         let mut bytes = [0; ContentIdentifier::LENGTH];
-        let letters = b"EP0000-XBRK00000_00-XBREAKTESTLABEL0";
-        bytes[..letters.len()].copy_from_slice(letters);
+        bytes[..12].copy_from_slice(b"UP9000-TEST_");
 
         let content_identifier = ContentIdentifier::try_from(bytes).unwrap();
 
-        let text = content_identifier.to_string();
-        assert_eq!(text, "EP0000-XBRK00000_00-XBREAKTESTLABEL0");
+        assert_eq!(content_identifier.to_string(), "UP9000-TEST_");
+        assert_eq!(content_identifier.bytes(), &bytes);
     }
 
     #[test]
-    fn a_content_identifier_of_nothing_but_zeroes_is_shown_as_no_letter_at_all() {
-        let bytes = [0; ContentIdentifier::LENGTH];
-
-        let content_identifier = ContentIdentifier::try_from(bytes).unwrap();
-
-        let text = content_identifier.to_string();
-        assert_eq!(text, "");
-    }
-
-    #[test]
-    fn a_content_identifier_with_a_byte_that_is_no_letter_is_an_error() {
+    fn a_byte_that_is_no_letter_is_an_error() {
         let mut bytes = [0; ContentIdentifier::LENGTH];
-        bytes[0] = 0xFF;
+        bytes[3] = 0x7F;
 
         let content_identifier = ContentIdentifier::try_from(bytes);
 
-        let byte = Byte::from(0xFF);
-        assert_eq!(
-            content_identifier.unwrap_err(),
-            ContentIdentifierError::Letter { byte }
-        );
-    }
-
-    #[test]
-    fn a_content_identifier_has_every_byte_it_was_read_from() {
-        let mut bytes = [0; ContentIdentifier::LENGTH];
-        bytes[0] = b'E';
-
-        let content_identifier = ContentIdentifier::try_from(bytes).unwrap();
-
-        assert_eq!(content_identifier.bytes(), &bytes);
+        let error = ContentIdentifierError::Letter { byte: 0x7F };
+        assert_eq!(content_identifier.unwrap_err(), error);
     }
 
     #[test]
     fn a_default_content_identifier_is_zeroes_and_reads_as_no_letter() {
         let content_identifier = ContentIdentifier::default();
 
-        let bytes = content_identifier.bytes();
+        let text = content_identifier.to_string();
 
-        assert_eq!(bytes, &[0; ContentIdentifier::LENGTH]);
-        assert_eq!(content_identifier.to_string(), "");
+        assert_eq!(text, "");
     }
 }

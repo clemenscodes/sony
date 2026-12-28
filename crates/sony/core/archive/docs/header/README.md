@@ -12,6 +12,7 @@
 | 0x18 | 4 | The length of an unpacked block, 65536 |
 | 0x1C | 4 | The flags, zero |
 
-`Version` admits 1.3 and 1.4, and `Packer` admits `zlib` alone, so an archive packed with `lzma` is an
-error with its name. `HeaderError` has the variants `Archive` for a wrong magic, `Length`, `Version` and
-`Packer`.
+An archive of a version other than 1.3 and 1.4, one packed with another algorithm than `zlib` and one with
+records shorter than thirty bytes are errors with their measured value: `Version`, `Packer` and
+`RecordLength`. `Magic` contains the first bytes of a file that is no archive, and `Length` the length
+of a file that ends inside its header.

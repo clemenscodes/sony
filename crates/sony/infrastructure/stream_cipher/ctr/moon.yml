@@ -1,0 +1,10 @@
+$schema: '../../../../../.moon/cache/schemas/project.json'
+
+id: 'sony_infrastructure_stream_cipher_ctr'
+language: 'rust'
+stack: 'systems'
+layer: 'library'
+tags: ['crate', 'sony', 'infrastructure']
+
+dependsOn:
+  - 'sony_application'

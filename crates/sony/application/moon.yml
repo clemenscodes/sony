@@ -7,6 +7,13 @@ layer: 'library'
 tags: ['crate', 'sony', 'application']
 
 dependsOn:
+  - 'sony_core_archive'
+  - 'sony_core_blob'
+  - 'sony_core_content_identifier'
   - 'sony_core_dictionary'
+  - 'sony_core_edata'
+  - 'sony_core_executable'
   - 'sony_core_identifier'
+  - 'sony_core_license'
   - 'sony_core_name'
+  - 'sony_core_package'

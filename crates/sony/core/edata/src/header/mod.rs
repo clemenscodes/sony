@@ -2,17 +2,20 @@ mod error;
 
 pub use error::HeaderError;
 
-use bytes::Bytes;
-use bytes::Integer;
-use domain_driven_design_core::layer::{DomainLayer, Layer};
-use domain_driven_design_core::value_object::ValueObject;
+use crate::code::AuthenticationCode;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
+use domain_driven_design_application::value_object::ValueObject;
+use sony_core_blob::Blob;
 use sony_core_content_identifier::ContentIdentifier;
+use sony_core_field::Field;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
-pub(super) struct Header {
+pub struct Header {
     content_identifier: ContentIdentifier,
     block_length: usize,
     length: usize,
+    message: [u8; Header::MESSAGE],
+    authentication_code: AuthenticationCode,
 }
 
 impl Layer for Header {
@@ -22,154 +25,178 @@ impl Layer for Header {
 impl ValueObject for Header {}
 
 impl Header {
-    pub(super) const LENGTH: usize = 0x100;
-
+    const LENGTH: usize = 0x100;
+    const MESSAGE: usize = 0xA0;
     const MAGIC: [u8; 4] = *b"NPD\0";
-    const VERSION: [u8; 4] = [0x00, 0x00, 0x00, 0x02];
-    const LICENSE: [u8; 4] = [0x00, 0x00, 0x00, 0x02];
-    const FLAGS: [u8; 4] = [0x00, 0x00, 0x00, 0x0C];
+    const VERSION: u32 = 2;
+    const LICENSE: u32 = 2;
+    const FLAGS: u32 = 0x0C;
 
-    pub(super) fn content_identifier(&self) -> &ContentIdentifier {
+    pub fn message(&self) -> &[u8] {
+        &self.message
+    }
+
+    pub(crate) fn authentication_code(&self) -> AuthenticationCode {
+        self.authentication_code
+    }
+
+    pub(crate) fn content_identifier(&self) -> &ContentIdentifier {
         &self.content_identifier
     }
 
-    pub(super) fn block_length(&self) -> usize {
+    pub(crate) fn block_length(&self) -> usize {
         self.block_length
     }
 
-    pub(super) fn length(&self) -> usize {
+    pub(crate) fn length(&self) -> usize {
         self.length
     }
 }
 
-impl TryFrom<&[u8; Header::LENGTH]> for Header {
+impl TryFrom<&Blob> for Header {
     type Error = HeaderError;
 
-    fn try_from(header_bytes: &[u8; Header::LENGTH]) -> Result<Self, Self::Error> {
-        let mut field_bytes = [0; 4];
-        field_bytes.copy_from_slice(&header_bytes[0x00..0x04]);
-        if field_bytes != Self::MAGIC {
-            let magic = Bytes::from(field_bytes);
+    fn try_from(edata: &Blob) -> Result<Self, Self::Error> {
+        let header_bytes = edata.try_read_chunk(0, Self::LENGTH)?;
+        let magic: Field<4> = Field::from(&header_bytes[0x00..0x04]);
+        if magic.bytes() != &Self::MAGIC {
+            let magic = *magic.bytes();
             return Err(HeaderError::Magic { magic });
         }
-        field_bytes.copy_from_slice(&header_bytes[0x04..0x08]);
-        if field_bytes != Self::VERSION {
-            let version = Integer::from(field_bytes);
+        let version: Field<4> = Field::from(&header_bytes[0x04..0x08]);
+        let version = u32::from(version);
+        if version != Self::VERSION {
             return Err(HeaderError::Version { version });
         }
-        field_bytes.copy_from_slice(&header_bytes[0x08..0x0C]);
-        if field_bytes != Self::LICENSE {
-            let license = Integer::from(field_bytes);
+        let license: Field<4> = Field::from(&header_bytes[0x08..0x0C]);
+        let license = u32::from(license);
+        if license != Self::LICENSE {
             return Err(HeaderError::License { license });
         }
-        field_bytes.copy_from_slice(&header_bytes[0x80..0x84]);
-        if field_bytes != Self::FLAGS {
-            let flags = Integer::from(field_bytes);
+        let flags: Field<4> = Field::from(&header_bytes[0x80..0x84]);
+        let flags = u32::from(flags);
+        if flags != Self::FLAGS {
             return Err(HeaderError::Flags { flags });
         }
-        let mut content_identifier = [0; ContentIdentifier::LENGTH];
-        content_identifier.copy_from_slice(&header_bytes[0x10..0x40]);
-        let content_identifier = ContentIdentifier::try_from(content_identifier)?;
-        field_bytes.copy_from_slice(&header_bytes[0x84..0x88]);
-        let block_length = Integer::from(field_bytes);
+        let content_identifier: Field<{ ContentIdentifier::LENGTH }> = Field::from(
+            &header_bytes[0x10..0x40],
+        );
+        let content_identifier = ContentIdentifier::try_from(*content_identifier.bytes())?;
+        let block_length: Field<4> = Field::from(&header_bytes[0x84..0x88]);
         let block_length = usize::from(block_length);
-        let mut word_bytes = [0; 8];
-        word_bytes.copy_from_slice(&header_bytes[0x88..0x90]);
-        let length = Integer::from(word_bytes);
+        let length: Field<8> = Field::from(&header_bytes[0x88..0x90]);
         let length = usize::from(length);
+        let message: Field<{ Header::MESSAGE }> = Field::from(&header_bytes[..Self::MESSAGE]);
+        let message = *message.bytes();
+        let code_field: Field<{ AuthenticationCode::LENGTH }> = Field::from(
+            &header_bytes[Self::MESSAGE..Self::MESSAGE + AuthenticationCode::LENGTH],
+        );
+        let authentication_code = AuthenticationCode::from(*code_field.bytes());
         Ok(Self {
             content_identifier,
             block_length,
             length,
+            message,
+            authentication_code,
         })
     }
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
+    use sony_core_content_identifier::ContentIdentifierError;
 
-    #[test]
-    fn the_header_of_a_protected_file_of_the_three_packs_reads_field_for_field() {
-        let mut edata = [0; Header::LENGTH];
-        edata[0x00..0x04].copy_from_slice(b"NPD\0");
-        edata[0x04..0x08].copy_from_slice(&u32::to_be_bytes(2));
-        edata[0x08..0x0C].copy_from_slice(&u32::to_be_bytes(2));
-        edata[0x10..0x34].copy_from_slice(b"EP0000-XBRK00000_00-XBREAKTESTLABEL0");
-        edata[0x80..0x84].copy_from_slice(&u32::to_be_bytes(0x0C));
-        edata[0x84..0x88].copy_from_slice(&u32::to_be_bytes(16384));
+    pub(crate) mod fixture {
+        use super::*;
 
-        let header = Header::try_from(&edata).unwrap();
+        pub(crate) fn blob_factory() -> Blob {
+            Blob::from([0; Header::LENGTH].as_slice())
+                .write_chunk(0x00, b"NPD\0")
+                .write_chunk(0x04, &[0, 0, 0, 2])
+                .write_chunk(0x08, &[0, 0, 0, 2])
+                .write_chunk(0x10, b"UP9000-TEST_")
+                .write_chunk(0x80, &[0, 0, 0, 0x0C])
+                .write_chunk(0x84, &[0, 0, 0x40, 0])
+                .write_chunk(0x88, &[0, 0, 0, 0, 0, 0, 0x12, 0x34])
+                .write_chunk(0xA0, &[0xCC; 16])
+        }
 
-        assert_eq!(
-            header.content_identifier().to_string(),
-            "EP0000-XBRK00000_00-XBREAKTESTLABEL0"
-        );
-        assert_eq!(header.block_length(), 16384);
-        assert_eq!(header.length(), 0);
+        pub(crate) fn header_factory() -> Header {
+            let blob = blob_factory();
+            Header::try_from(&blob).unwrap()
+        }
     }
 
     #[test]
-    fn a_content_identifier_of_bytes_that_are_no_letters_is_an_error() {
-        let mut edata = [0; Header::LENGTH];
-        edata[0x00..0x04].copy_from_slice(b"NPD\0");
-        edata[0x04..0x08].copy_from_slice(&u32::to_be_bytes(2));
-        edata[0x08..0x0C].copy_from_slice(&u32::to_be_bytes(2));
-        edata[0x10] = 0xFF;
-        edata[0x80..0x84].copy_from_slice(&u32::to_be_bytes(0x0C));
+    fn a_header_has_the_message_and_the_authentication_code_of_its_file() {
+        let blob = fixture::blob_factory();
 
-        let header = Header::try_from(&edata);
+        let header = Header::try_from(&blob).unwrap();
 
-        assert!(header.is_err());
+        let authentication_code = AuthenticationCode::from([0xCC; AuthenticationCode::LENGTH]);
+        assert_eq!(header.message(), &blob.bytes()[..0xA0]);
+        assert_eq!(header.authentication_code(), authentication_code);
     }
 
     #[test]
-    fn a_file_that_does_not_begin_with_the_magic_of_a_protected_file_is_none() {
-        let mut edata = [0; Header::LENGTH];
-        edata[0x00..0x04].copy_from_slice(b"PSAR");
+    fn a_file_shorter_than_a_header_is_an_error() {
+        let blob = Blob::from(b"NPD\0".as_slice());
 
-        let header = Header::try_from(&edata);
+        let header = Header::try_from(&blob);
 
-        let magic = bytes::Bytes::from([0x50, 0x53, 0x41, 0x52]);
+        let byte_count: usize = 4;
+        assert_eq!(header.unwrap_err(), HeaderError::Length { byte_count });
+    }
+
+    #[test]
+    fn a_magic_of_another_format_is_an_error() {
+        let blob = fixture::blob_factory().write_chunk(0x00, b"PSAR");
+
+        let header = Header::try_from(&blob);
+
+        let magic = *b"PSAR";
         assert_eq!(header.unwrap_err(), HeaderError::Magic { magic });
     }
 
     #[test]
-    fn a_version_this_repository_has_never_read_is_an_error() {
-        let mut edata = [0; Header::LENGTH];
-        edata[0x00..0x04].copy_from_slice(b"NPD\0");
-        edata[0x04..0x08].copy_from_slice(&u32::to_be_bytes(4));
+    fn another_version_is_an_error() {
+        let blob = fixture::blob_factory().write_chunk(0x07, &[3]);
 
-        let header = Header::try_from(&edata);
+        let header = Header::try_from(&blob);
 
-        let version = Integer::from([0x00, 0x00, 0x00, 0x04]);
+        let version: u32 = 3;
         assert_eq!(header.unwrap_err(), HeaderError::Version { version });
     }
 
     #[test]
-    fn a_protected_file_no_license_file_opens_is_an_error() {
-        let mut edata = [0; Header::LENGTH];
-        edata[0x00..0x04].copy_from_slice(b"NPD\0");
-        edata[0x04..0x08].copy_from_slice(&u32::to_be_bytes(2));
-        edata[0x08..0x0C].copy_from_slice(&u32::to_be_bytes(3));
+    fn another_license_is_an_error() {
+        let blob = fixture::blob_factory().write_chunk(0x0B, &[1]);
 
-        let header = Header::try_from(&edata);
+        let header = Header::try_from(&blob);
 
-        let license = Integer::from([0x00, 0x00, 0x00, 0x03]);
+        let license: u32 = 1;
         assert_eq!(header.unwrap_err(), HeaderError::License { license });
     }
 
     #[test]
-    fn flags_this_repository_has_never_read_are_errors() {
-        let mut edata = [0; Header::LENGTH];
-        edata[0x00..0x04].copy_from_slice(b"NPD\0");
-        edata[0x04..0x08].copy_from_slice(&u32::to_be_bytes(2));
-        edata[0x08..0x0C].copy_from_slice(&u32::to_be_bytes(2));
-        edata[0x80..0x84].copy_from_slice(&u32::to_be_bytes(1));
+    fn a_value_of_the_flags_nobody_has_read_is_an_error() {
+        let blob = fixture::blob_factory().write_chunk(0x83, &[1]);
 
-        let header = Header::try_from(&edata);
+        let header = Header::try_from(&blob);
 
-        let flags = Integer::from([0x00, 0x00, 0x00, 0x01]);
+        let flags: u32 = 1;
         assert_eq!(header.unwrap_err(), HeaderError::Flags { flags });
+    }
+
+    #[test]
+    fn a_content_identifier_with_a_byte_that_is_no_letter_is_an_error() {
+        let blob = fixture::blob_factory().write_chunk(0x10, &[1]);
+
+        let header = Header::try_from(&blob);
+
+        let content_identifier = ContentIdentifierError::Letter { byte: 1 };
+        let error = HeaderError::ContentIdentifier { content_identifier };
+        assert_eq!(header.unwrap_err(), error);
     }
 }

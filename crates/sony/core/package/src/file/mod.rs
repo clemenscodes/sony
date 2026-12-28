@@ -1,15 +1,14 @@
 pub mod path;
 
-pub use path::FilePath;
-
-use bytes::blob::Blob;
-use domain_driven_design_core::layer::{DomainLayer, Layer};
-use domain_driven_design_core::value_object::ValueObject;
+use crate::file::path::FilePath;
+use alloc::vec::Vec;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
+use domain_driven_design_application::value_object::ValueObject;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct File {
     path: FilePath,
-    bytes: Blob,
+    bytes: Vec<u8>,
 }
 
 impl Layer for File {
@@ -23,44 +22,35 @@ impl File {
         &self.path
     }
 
-    pub fn bytes(&self) -> &Blob {
+    pub fn bytes(&self) -> &[u8] {
         &self.bytes
-    }
-
-    pub fn length(&self) -> usize {
-        self.bytes.length()
     }
 }
 
-impl From<(FilePath, Blob)> for File {
-    fn from((path, bytes): (FilePath, Blob)) -> Self {
+impl From<(FilePath, Vec<u8>)> for File {
+    fn from((path, bytes): (FilePath, Vec<u8>)) -> Self {
         Self { path, bytes }
+    }
+}
+
+impl From<File> for Vec<u8> {
+    fn from(file: File) -> Self {
+        file.bytes
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::vec;
 
     #[test]
-    fn a_file_of_a_package_is_its_path_and_the_bytes_that_belong_to_it() {
-        let path = FilePath::try_from("USRDIR/one.bin").unwrap();
-        let bytes = Blob::from(vec![1, 2, 3]);
+    fn a_file_yields_its_bytes() {
+        let path = FilePath::try_from("one.txt").unwrap();
+        let file = File::from((path, vec![1, 2]));
 
-        let file = File::from((path, bytes));
+        let bytes = Vec::from(file);
 
-        assert_eq!(file.path().letters(), "USRDIR/one.bin");
-        assert_eq!(file.bytes(), &Blob::from(vec![1, 2, 3]));
-        assert_eq!(file.length(), 3);
-    }
-
-    #[test]
-    fn a_file_of_no_bytes_is_a_file_all_the_same() {
-        let path = FilePath::try_from("USRDIR/one.bin").unwrap();
-        let bytes = Blob::default();
-
-        let file = File::from((path, bytes));
-
-        assert_eq!(file.length(), 0);
+        assert_eq!(bytes, vec![1, 2]);
     }
 }

@@ -1,0 +1,19 @@
+[package]
+name = "sony_infrastructure_chain_cipher_cbc"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The cipher of a chain of blocks, decrypted with the crate cbc."
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+aes.workspace = true
+cbc.workspace = true
+domain_driven_design_application.workspace = true
+sony_application.workspace = true

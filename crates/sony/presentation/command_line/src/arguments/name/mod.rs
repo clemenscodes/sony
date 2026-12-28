@@ -1,9 +1,9 @@
 use clap::Subcommand;
-use domain_driven_design_core::layer::{Layer, PresentationLayer};
-use domain_driven_design_core::query::SynchronousQueryHandler;
-use sony_application::CatalogError;
-use sony_application::catalog::Catalog;
-use sony_application::derivation::Derivation;
+use domain_driven_design_application::layer::{Layer, PresentationLayer};
+use domain_driven_design_application::query::SynchronousQueryHandler;
+use sony_application::catalog::derivation::Derivation;
+use sony_application::catalog::{Catalog, CatalogError};
+use sony_infrastructure_message_digest_sha1::MessageDigest;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Subcommand)]
 pub(crate) enum NameArguments {
@@ -22,7 +22,10 @@ impl Layer for NameArguments {
 }
 
 impl NameArguments {
-    pub(super) fn try_compose_report(&self, catalog: &Catalog) -> Result<String, CatalogError> {
+    pub(super) fn try_compose_report(
+        &self,
+        catalog: &Catalog<MessageDigest>,
+    ) -> Result<String, CatalogError> {
         let Self::Derivation { name } = self;
         let derivation = Derivation::from(name.clone());
         let function = catalog.resolve_query(derivation)?;

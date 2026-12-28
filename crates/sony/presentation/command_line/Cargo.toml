@@ -15,5 +15,6 @@ workspace = true
 
 [dependencies]
 clap.workspace = true
-domain_driven_design_core.workspace = true
+domain_driven_design_application.workspace = true
 sony_application.workspace = true
+sony_infrastructure_message_digest_sha1.workspace = true

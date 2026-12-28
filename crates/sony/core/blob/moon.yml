@@ -1,0 +1,10 @@
+$schema: '../../../../.moon/cache/schemas/project.json'
+
+id: 'sony_core_blob'
+language: 'rust'
+stack: 'systems'
+layer: 'library'
+tags: ['crate', 'sony', 'domain']
+
+dependsOn:
+  - 'sony_core_field'

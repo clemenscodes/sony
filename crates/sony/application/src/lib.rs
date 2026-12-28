@@ -1,8 +1,7 @@
+pub mod archives;
 pub mod catalog;
-pub mod derivation;
-pub mod function;
-pub mod resolution;
-
-mod error;
-
-pub use error::CatalogError;
+pub mod executables;
+pub mod file;
+pub mod licenses;
+pub mod packages;
+pub mod port;

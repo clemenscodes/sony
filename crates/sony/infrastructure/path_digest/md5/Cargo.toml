@@ -1,0 +1,18 @@
+[package]
+name = "sony_infrastructure_path_digest_md5"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The digest of the path of a file, computed with the crate md-5."
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+domain_driven_design_application.workspace = true
+md-5.workspace = true
+sony_application.workspace = true

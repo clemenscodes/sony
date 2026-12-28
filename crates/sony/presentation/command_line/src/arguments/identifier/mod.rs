@@ -1,9 +1,9 @@
 use clap::Subcommand;
-use domain_driven_design_core::layer::{Layer, PresentationLayer};
-use domain_driven_design_core::query::SynchronousQueryHandler;
-use sony_application::CatalogError;
-use sony_application::catalog::Catalog;
-use sony_application::resolution::Resolution;
+use domain_driven_design_application::layer::{Layer, PresentationLayer};
+use domain_driven_design_application::query::SynchronousQueryHandler;
+use sony_application::catalog::resolution::Resolution;
+use sony_application::catalog::{Catalog, CatalogError};
+use sony_infrastructure_message_digest_sha1::MessageDigest;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Subcommand)]
 pub(crate) enum IdentifierArguments {
@@ -25,7 +25,10 @@ impl Layer for IdentifierArguments {
 }
 
 impl IdentifierArguments {
-    pub(super) fn try_compose_report(&self, catalog: &Catalog) -> Result<String, CatalogError> {
+    pub(super) fn try_compose_report(
+        &self,
+        catalog: &Catalog<MessageDigest>,
+    ) -> Result<String, CatalogError> {
         let Self::Resolution { identifier } = self;
         let resolution = Resolution::from(identifier.clone());
         let function = catalog.resolve_query(resolution)?;

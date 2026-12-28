@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 license.workspace = true
-description = "The archive of the console: many files in one, packed block by block."
+description = "The archive of the console: many files in one, stored block by block."
 
 [lints]
 workspace = true
@@ -13,11 +13,6 @@ workspace = true
 path = "src/lib.rs"
 
 [dependencies]
-bytes.workspace = true
-domain_driven_design_core.workspace = true
-flate2.workspace = true
-md-5.workspace = true
-serde.workspace = true
-
-[dev-dependencies]
-serde_test.workspace = true
+domain_driven_design_application.workspace = true
+sony_core_blob.workspace = true
+sony_core_field.workspace = true

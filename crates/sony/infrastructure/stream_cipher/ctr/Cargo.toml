@@ -1,0 +1,19 @@
+[package]
+name = "sony_infrastructure_stream_cipher_ctr"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The cipher of a stream of bytes, computed with the crate ctr."
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+aes.workspace = true
+ctr.workspace = true
+domain_driven_design_application.workspace = true
+sony_application.workspace = true

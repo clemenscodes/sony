@@ -1,11 +1,10 @@
-pub mod error;
+mod error;
 
 pub use error::FilePathError;
 
-use bytes::blob::Blob;
-use domain_driven_design_core::layer::{DomainLayer, Layer};
-use domain_driven_design_core::value_object::ValueObject;
-use std::fmt;
+use alloc::string::{String, ToString};
+use domain_driven_design_application::layer::{DomainLayer, Layer};
+use domain_driven_design_application::value_object::ValueObject;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct FilePath {
@@ -33,7 +32,7 @@ impl TryFrom<&str> for FilePath {
 
     fn try_from(path: &str) -> Result<Self, Self::Error> {
         let letters = path.to_string();
-        let backslash = path.chars().any(|letter| letter == Self::BACKSLASH);
+        let backslash = path.contains(Self::BACKSLASH);
         let disc_root = path.starts_with(Self::SEPARATOR);
         let parent = path
             .split(Self::SEPARATOR)
@@ -45,22 +44,12 @@ impl TryFrom<&str> for FilePath {
     }
 }
 
-impl TryFrom<&Blob> for FilePath {
+impl TryFrom<&[u8]> for FilePath {
     type Error = FilePathError;
 
-    fn try_from(name: &Blob) -> Result<Self, Self::Error> {
-        let bytes = Vec::<u8>::from(name);
-        let letters = String::from_utf8(bytes);
-        let Ok(letters) = letters else {
-            return Err(FilePathError::Letters);
-        };
-        Self::try_from(letters.as_str())
-    }
-}
-
-impl fmt::Display for FilePath {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        fmt::Display::fmt(&self.letters, formatter)
+    fn try_from(name: &[u8]) -> Result<Self, Self::Error> {
+        let letters = str::from_utf8(name).or(Err(FilePathError::Letters));
+        letters.and_then(Self::try_from)
     }
 }
 
@@ -69,69 +58,30 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_file_path_of_a_package_is_the_way_from_its_installation_directory_to_one_file() {
-        let path = "USRDIR/one.bin";
+    fn a_path_under_the_installation_directory_is_its_letters() {
+        let letters = "USRDIR/EBOOT.BIN";
 
-        let file_path = FilePath::try_from(path).unwrap();
+        let path = FilePath::try_from(letters.as_bytes()).unwrap();
 
-        assert_eq!(file_path.letters(), "USRDIR/one.bin");
+        assert_eq!(path.letters(), letters);
     }
 
     #[test]
-    fn a_file_path_is_read_out_of_the_bytes_a_package_names_it_with() {
-        let name = Blob::from(*b"USRDIR/one.bin");
+    fn a_path_that_leaves_the_installation_directory_is_an_error() {
+        let paths = ["", "/one.bin", r"USRDIR\one.bin", "USRDIR/../one.bin"];
 
-        let file_path = FilePath::try_from(&name).unwrap();
+        let outcomes = paths.map(FilePath::try_from);
 
-        assert_eq!(file_path.to_string(), "USRDIR/one.bin");
+        for (path, outcome) in paths.into_iter().zip(outcomes) {
+            let letters = String::from(path);
+            assert_eq!(outcome.unwrap_err(), FilePathError::FilePath { letters });
+        }
     }
 
     #[test]
-    fn bytes_that_are_no_letters_are_no_file_path() {
-        let name = Blob::from([0xFF, 0xFE]);
+    fn bytes_that_are_no_letters_are_an_error() {
+        let path = FilePath::try_from([0xFF, 0xFE].as_slice());
 
-        let file_path = FilePath::try_from(&name);
-
-        assert_eq!(file_path.unwrap_err(), FilePathError::Letters);
-    }
-
-    #[test]
-    fn a_path_from_the_root_of_a_disc_is_no_file_path_of_a_package() {
-        let path = "/USRDIR/one.bin";
-
-        let file_path = FilePath::try_from(path);
-
-        let letters = String::from("/USRDIR/one.bin");
-        assert_eq!(file_path.unwrap_err(), FilePathError::FilePath { letters });
-    }
-
-    #[test]
-    fn a_path_that_steps_out_of_the_installation_directory_is_an_error() {
-        let path = "USRDIR/../../one.bin";
-
-        let file_path = FilePath::try_from(path);
-
-        let letters = String::from("USRDIR/../../one.bin");
-        assert_eq!(file_path.unwrap_err(), FilePathError::FilePath { letters });
-    }
-
-    #[test]
-    fn a_path_of_the_other_platform_is_no_file_path_of_a_package() {
-        let path = "USRDIR\\one.bin";
-
-        let file_path = FilePath::try_from(path);
-
-        let letters = String::from("USRDIR\\one.bin");
-        assert_eq!(file_path.unwrap_err(), FilePathError::FilePath { letters });
-    }
-
-    #[test]
-    fn a_path_of_no_letters_is_no_file_path() {
-        let path = "";
-
-        let file_path = FilePath::try_from(path);
-
-        let letters = String::new();
-        assert_eq!(file_path.unwrap_err(), FilePathError::FilePath { letters });
+        assert_eq!(path.unwrap_err(), FilePathError::Letters);
     }
 }

@@ -9,8 +9,3 @@ tags: ['crate', 'sony', 'domain']
 dependsOn:
   - 'sony_core_identifier'
   - 'sony_core_name'
-
-tasks:
-  sources:
-    inputs:
-      - 'assets/**/*'

@@ -13,5 +13,4 @@ workspace = true
 path = "src/lib.rs"
 
 [dependencies]
-bytes.workspace = true
-domain_driven_design_core.workspace = true
+domain_driven_design_application.workspace = true

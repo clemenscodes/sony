@@ -3,3 +3,40 @@
   "cellHttpClientGetKeepAlive", "cellHttpClientGetPerHostKeepAliveMax", "cellHttpClientSetKeepAlive",
   "cellHttpClientSetPerHostKeepAliveMax", "cellSnd3SetSustainHold", "cellSnd3VoiceSetSustainHold",
 ]
+
+[languages]
+aes = ["aes", "Aes128", "Aes256", "BlockCipherDecrypt", "cipher", "decrypt_block", "KeyInit", "new"]
+cbc = [
+  "Array", "BlockModeDecrypt", "cbc", "cipher", "decrypt_blocks", "Decryptor", "KeyIvInit", "new",
+]
+clap = [
+  "about", "arg", "clap", "Parser", "Subcommand", "subcommand", "try_parse_from", "value_name",
+]
+cmac = ["Cmac", "cmac", "finalize", "into_bytes", "KeyInit", "Mac", "new", "update"]
+ctr = ["apply_keystream", "cipher", "ctr", "Ctr128BE", "KeyIvInit", "new", "StreamCipher"]
+flate2 = ["Compression", "finish", "flate2", "new", "read", "write", "ZlibDecoder", "ZlibEncoder"]
+md-5 = ["Digest", "digest", "Md5", "md5"]
+rust = [
+  "all", "alloc", "and", "and_then", "any", "as_bytes", "as_chunks", "as_flattened",
+  "as_flattened_mut", "as_ref", "as_slice", "assert", "assert_eq", "assert_ne", "BTreeMap", "cfg",
+  "char", "chars", "checked_sub", "chunk_by", "chunks", "chunks_exact", "Clone", "clone",
+  "collect", "collections", "concat", "contains", "copied", "Copy", "copy_from_slice", "core",
+  "cycle", "Debug", "Default", "default", "derive", "Display", "enumerate", "Eq", "eq", "Err",
+  "extend", "extend_from_slice", "filter", "filter_map", "first", "flat_map", "fmt", "format",
+  "From", "from", "from_be_bytes", "from_le_bytes", "from_utf8", "from_utf8_lossy", "get", "Hash",
+  "help", "include_str", "insert", "Into", "into", "into_bytes", "into_iter", "IntoIter",
+  "IntoIterator", "is_ascii_alphanumeric", "is_ascii_hexdigit", "is_ascii_lowercase", "is_empty",
+  "is_err", "is_ok", "is_some", "Item", "iter", "iter_mut", "Iterator", "join", "len", "map",
+  "map_err", "MAX", "min", "new", "no_std", "None", "Ok", "ok_or", "Option", "or", "Ord", "parse",
+  "PartialEq", "PartialOrd", "push", "resize", "Result", "rev", "saturating_add",
+  "saturating_mul", "saturating_sub", "self", "Some", "split", "starts_with", "static", "std",
+  "str", "String", "string", "sum", "take", "take_while", "test", "to_be_bytes", "to_le_bytes",
+  "to_string", "to_vec", "ToString", "trim", "truncate", "try_for_each", "try_from", "try_into",
+  "TryFrom", "u16", "u32", "u64", "u8", "unwrap", "unwrap_err", "unwrap_or", "unwrap_or_default",
+  "usize", "Vec", "vec", "with_capacity", "wrapping_mul", "wrapping_sub", "write", "zip",
+]
+sha1 = ["Digest", "digest", "Sha1", "sha1"]
+std = [
+  "copy", "ExitCode", "FAILURE", "io", "process", "Read", "read_to_end", "stderr", "stdout",
+  "SUCCESS", "Write", "write_all", "write_char", "writeln",
+]

@@ -82,15 +82,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bytes"
-version = "0.0.3"
-source = "git+https://github.com/clemenscodes/bytes?tag=v0.0.3#482c8dd85c1cc3fe7571225945acba0790410701"
-dependencies = [
- "domain_driven_design_core",
- "serde",
-]
-
-[[package]]
 name = "cbc"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -268,9 +259,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "domain_driven_design_core"
-version = "0.4.0"
-source = "git+https://github.com/clemenscodes/ddd#41c0aa2c884363eff33aede405b8322a3dd67767"
+name = "domain_driven_design_application"
+version = "0.5.0"
+source = "git+https://github.com/clemenscodes/ddd#1a4b6417288a24ff3619f5c4e35027a26b27c392"
 
 [[package]]
 name = "find-msvc-tools"
@@ -377,45 +368,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "serde"
-version = "1.0.230"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9"
-dependencies = [
- "serde_core",
- "serde_derive",
-]
-
-[[package]]
-name = "serde_core"
-version = "1.0.230"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28"
-dependencies = [
- "serde_derive",
-]
-
-[[package]]
-name = "serde_derive"
-version = "1.0.230"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn",
-]
-
-[[package]]
-name = "serde_test"
-version = "1.0.177"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7f901ee573cab6b3060453d2d5f0bae4e6d628c23c0a962ff9b5f1d7c8d4f1ed"
-dependencies = [
- "serde",
-]
-
-[[package]]
 name = "sha1"
 version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -434,119 +386,187 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "sony_application"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
- "domain_driven_design_core",
+ "domain_driven_design_application",
+ "sony_core_archive",
+ "sony_core_blob",
+ "sony_core_content_identifier",
  "sony_core_dictionary",
+ "sony_core_edata",
+ "sony_core_executable",
  "sony_core_identifier",
+ "sony_core_license",
  "sony_core_name",
+ "sony_core_package",
 ]
 
 [[package]]
 name = "sony_core_archive"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
- "bytes",
- "domain_driven_design_core",
- "flate2",
- "md-5",
- "serde",
- "serde_test",
+ "domain_driven_design_application",
+ "sony_core_blob",
+ "sony_core_field",
+]
+
+[[package]]
+name = "sony_core_blob"
+version = "0.0.9"
+dependencies = [
+ "domain_driven_design_application",
+ "sony_core_field",
 ]
 
 [[package]]
 name = "sony_core_content_identifier"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
- "bytes",
- "domain_driven_design_core",
+ "domain_driven_design_application",
 ]
 
 [[package]]
 name = "sony_core_dictionary"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
- "domain_driven_design_core",
- "serde",
- "serde_test",
+ "domain_driven_design_application",
  "sony_core_identifier",
  "sony_core_name",
 ]
 
 [[package]]
 name = "sony_core_edata"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
- "aes",
- "bytes",
- "cmac",
- "domain_driven_design_core",
+ "domain_driven_design_application",
+ "sony_core_blob",
  "sony_core_content_identifier",
- "sony_core_license",
+ "sony_core_field",
 ]
 
 [[package]]
 name = "sony_core_executable"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
- "aes",
- "bytes",
- "cbc",
- "ctr",
- "domain_driven_design_core",
- "flate2",
- "serde",
- "serde_test",
+ "domain_driven_design_application",
+ "sony_core_blob",
+ "sony_core_field",
+]
+
+[[package]]
+name = "sony_core_field"
+version = "0.0.9"
+dependencies = [
+ "domain_driven_design_application",
 ]
 
 [[package]]
 name = "sony_core_identifier"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
- "bytes",
- "domain_driven_design_core",
- "serde",
- "serde_test",
- "sha1",
+ "domain_driven_design_application",
  "sony_core_name",
 ]
 
 [[package]]
 name = "sony_core_license"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
- "aes",
- "bytes",
- "domain_driven_design_core",
+ "domain_driven_design_application",
+ "sony_core_blob",
 ]
 
 [[package]]
 name = "sony_core_name"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
- "domain_driven_design_core",
- "serde",
- "serde_test",
+ "domain_driven_design_application",
 ]
 
 [[package]]
 name = "sony_core_package"
-version = "0.0.8"
+version = "0.0.9"
+dependencies = [
+ "domain_driven_design_application",
+ "sony_core_blob",
+ "sony_core_content_identifier",
+ "sony_core_field",
+]
+
+[[package]]
+name = "sony_infrastructure_authentication_code_cmac"
+version = "0.0.9"
 dependencies = [
  "aes",
- "bytes",
+ "cmac",
+ "domain_driven_design_application",
+ "sony_application",
+]
+
+[[package]]
+name = "sony_infrastructure_block_cipher_aes"
+version = "0.0.9"
+dependencies = [
+ "aes",
+ "domain_driven_design_application",
+ "sony_application",
+]
+
+[[package]]
+name = "sony_infrastructure_chain_cipher_cbc"
+version = "0.0.9"
+dependencies = [
+ "aes",
+ "cbc",
+ "domain_driven_design_application",
+ "sony_application",
+]
+
+[[package]]
+name = "sony_infrastructure_compression_flate2"
+version = "0.0.9"
+dependencies = [
+ "domain_driven_design_application",
+ "flate2",
+ "sony_application",
+]
+
+[[package]]
+name = "sony_infrastructure_message_digest_sha1"
+version = "0.0.9"
+dependencies = [
+ "domain_driven_design_application",
+ "sha1",
+ "sony_application",
+]
+
+[[package]]
+name = "sony_infrastructure_path_digest_md5"
+version = "0.0.9"
+dependencies = [
+ "domain_driven_design_application",
+ "md-5",
+ "sony_application",
+]
+
+[[package]]
+name = "sony_infrastructure_stream_cipher_ctr"
+version = "0.0.9"
+dependencies = [
+ "aes",
  "ctr",
- "domain_driven_design_core",
- "sony_core_content_identifier",
+ "domain_driven_design_application",
+ "sony_application",
 ]
 
 [[package]]
 name = "sony_presentation_command_line"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "clap",
- "domain_driven_design_core",
+ "domain_driven_design_application",
  "sony_application",
+ "sony_infrastructure_message_digest_sha1",
 ]
 
 [[package]]

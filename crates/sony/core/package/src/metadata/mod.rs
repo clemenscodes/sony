@@ -1,18 +1,16 @@
 mod error;
 
-pub mod entry;
-
 pub use error::MetadataError;
 
 use crate::header::Header;
-use crate::metadata::entry::Entry;
-use bytes::blob::Blob;
-use domain_driven_design_core::layer::{DomainLayer, Layer};
-use domain_driven_design_core::value_object::ValueObject;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
+use domain_driven_design_application::value_object::ValueObject;
+use sony_core_blob::Blob;
+use sony_core_field::Field;
 
-#[derive(Clone, Debug, Default, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub(super) struct Metadata {
-    entries: Vec<Entry>,
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
+pub struct Metadata {
+    entry_count: usize,
 }
 
 impl Layer for Metadata {
@@ -22,8 +20,27 @@ impl Layer for Metadata {
 impl ValueObject for Metadata {}
 
 impl Metadata {
-    pub(super) fn count(&self) -> usize {
-        self.entries.len()
+    const ENTRY: usize = 8;
+
+    pub fn entry_count(&self) -> usize {
+        self.entry_count
+    }
+
+    fn try_read_entry_end(package: &Blob, offset: usize) -> Result<usize, MetadataError> {
+        let entry_bytes = package.bytes().get(offset..);
+        let Some(entry_bytes) = entry_bytes else {
+            let byte_count = package.length();
+            return Err(MetadataError::Length { byte_count });
+        };
+        let byte_count = entry_bytes.len();
+        let error = MetadataError::Entry { byte_count };
+        let entry_header = entry_bytes.get(..Self::ENTRY).ok_or(error)?;
+        let length: Field<4> = Field::from(&entry_header[0x04..0x08]);
+        let entry_length = Self::ENTRY + usize::from(length);
+        if entry_length > byte_count {
+            return Err(error);
+        }
+        Ok(offset + entry_length)
     }
 }
 
@@ -31,29 +48,16 @@ impl TryFrom<(&Blob, &Header)> for Metadata {
     type Error = MetadataError;
 
     fn try_from((package, header): (&Blob, &Header)) -> Result<Self, Self::Error> {
-        let offset = header.metadata_offset();
-        let ceiling = usize::saturating_add(offset, header.metadata_length());
-        let count = header.metadata_count();
-        let mut entries = Vec::with_capacity(count);
-        let mut index = offset;
-        for _ in 0..count {
-            let length = usize::saturating_sub(package.length(), index);
-            let chunk = package.try_read_chunk(index, length);
-            let Ok(chunk) = chunk else {
-                let bytes = package.length();
-                return Err(MetadataError::Length { bytes });
-            };
-            let entry = Entry::try_from(&chunk)?;
-            index = usize::saturating_add(index, entry.length());
-            if index > ceiling {
-                return Err(MetadataError::Metadata {
-                    offset: index,
-                    ceiling,
-                });
+        let entry_count = header.metadata_count();
+        let ceiling = header.metadata_offset() + header.metadata_length();
+        let mut offset = header.metadata_offset();
+        for _ in 0..entry_count {
+            offset = Self::try_read_entry_end(package, offset)?;
+            if offset > ceiling {
+                return Err(MetadataError::Metadata { offset, ceiling });
             }
-            entries.push(entry);
         }
-        Ok(Self { entries })
+        Ok(Self { entry_count })
     }
 }
 
@@ -61,90 +65,74 @@ impl TryFrom<(&Blob, &Header)> for Metadata {
 mod tests {
     use super::*;
 
+    mod fixture {
+        use super::*;
+
+        pub(super) fn package_factory() -> Blob {
+            let header = Header::from((0, 0));
+            let bytes = <[u8; Header::LENGTH]>::from(&header);
+            Blob::from(bytes.as_slice())
+                .write_chunk(0x0F, &[2])
+                .write_chunk(0x13, &[0x14])
+                .write_chunk(0x80, &[0, 0, 0, 1, 0, 0, 0, 4, 9, 9, 9, 9])
+                .write_chunk(0x8C, &[0, 0, 0, 2, 0, 0, 0, 0])
+        }
+    }
+
     #[test]
-    fn the_metadata_of_a_package_reads_every_entry_its_header_counts() {
-        let mut package = Blob::zeroes(0x98);
-        package
-            .try_write_blob(0x00, [0x7F, 0x50, 0x4B, 0x47])
-            .unwrap();
-        package.try_write_blob(0x04, [0x80, 0x00]).unwrap();
-        package.try_write_blob(0x06, [0x00, 0x01]).unwrap();
-        package
-            .try_write_blob(0x08, u32::to_be_bytes(0x80))
-            .unwrap();
-        package.try_write_blob(0x0C, u32::to_be_bytes(2)).unwrap();
-        package
-            .try_write_blob(0x10, u32::to_be_bytes(0x18))
-            .unwrap();
-        package.try_write_blob(0x80, u32::to_be_bytes(2)).unwrap();
-        package.try_write_blob(0x84, u32::to_be_bytes(4)).unwrap();
-        package
-            .try_write_blob(0x88, u32::to_be_bytes(0x1B))
-            .unwrap();
-        package.try_write_blob(0x8C, u32::to_be_bytes(3)).unwrap();
-        package.try_write_blob(0x90, u32::to_be_bytes(4)).unwrap();
-        package
-            .try_write_blob(0x94, u32::to_be_bytes(0x80))
-            .unwrap();
+    fn metadata_states_how_many_entries_it_has() {
+        let package = fixture::package_factory();
         let header = Header::try_from(&package).unwrap();
 
         let metadata = Metadata::try_from((&package, &header)).unwrap();
 
-        assert_eq!(metadata.count(), 2);
+        assert_eq!(metadata.entry_count(), 2);
     }
 
     #[test]
-    fn entries_that_reach_past_the_metadata_are_errors() {
-        let mut package = Blob::zeroes(0xA0);
-        package
-            .try_write_blob(0x00, [0x7F, 0x50, 0x4B, 0x47])
-            .unwrap();
-        package.try_write_blob(0x04, [0x80, 0x00]).unwrap();
-        package.try_write_blob(0x06, [0x00, 0x01]).unwrap();
-        package
-            .try_write_blob(0x08, u32::to_be_bytes(0x80))
-            .unwrap();
-        package.try_write_blob(0x0C, u32::to_be_bytes(1)).unwrap();
-        package
-            .try_write_blob(0x10, u32::to_be_bytes(0x10))
-            .unwrap();
-        package.try_write_blob(0x80, u32::to_be_bytes(2)).unwrap();
-        package
-            .try_write_blob(0x84, u32::to_be_bytes(0x10))
-            .unwrap();
+    fn metadata_that_begins_past_the_end_is_an_error() {
+        let package = fixture::package_factory().write_chunk(0x0A, &[0x10]);
         let header = Header::try_from(&package).unwrap();
 
         let metadata = Metadata::try_from((&package, &header));
 
-        let offset: usize = 0x98;
-        let ceiling: usize = 0x90;
-        assert_eq!(
-            metadata.unwrap_err(),
-            MetadataError::Metadata { offset, ceiling }
-        );
+        let byte_count: usize = 0x94;
+        assert_eq!(metadata.unwrap_err(), MetadataError::Length { byte_count });
     }
 
     #[test]
-    fn the_bytes_after_the_last_entry_are_no_entry_and_are_left_alone() {
-        let mut package = Blob::zeroes(0xC0);
-        package
-            .try_write_blob(0x00, [0x7F, 0x50, 0x4B, 0x47])
-            .unwrap();
-        package.try_write_blob(0x04, [0x80, 0x00]).unwrap();
-        package.try_write_blob(0x06, [0x00, 0x01]).unwrap();
-        package
-            .try_write_blob(0x08, u32::to_be_bytes(0x80))
-            .unwrap();
-        package.try_write_blob(0x0C, u32::to_be_bytes(1)).unwrap();
-        package
-            .try_write_blob(0x10, u32::to_be_bytes(0x40))
-            .unwrap();
-        package.try_write_blob(0x80, u32::to_be_bytes(2)).unwrap();
-        package.try_write_blob(0x84, u32::to_be_bytes(4)).unwrap();
+    fn an_entry_without_its_header_is_an_error() {
+        let package = fixture::package_factory().write_chunk(0x0B, &[0x90]);
         let header = Header::try_from(&package).unwrap();
 
-        let metadata = Metadata::try_from((&package, &header)).unwrap();
+        let metadata = Metadata::try_from((&package, &header));
 
-        assert_eq!(metadata.count(), 1);
+        let byte_count: usize = 4;
+        assert_eq!(metadata.unwrap_err(), MetadataError::Entry { byte_count });
+    }
+
+    #[test]
+    fn an_entry_that_reaches_past_the_end_is_an_error() {
+        let package = fixture::package_factory().write_chunk(0x93, &[1]);
+        let header = Header::try_from(&package).unwrap();
+
+        let metadata = Metadata::try_from((&package, &header));
+
+        let byte_count: usize = 8;
+        assert_eq!(metadata.unwrap_err(), MetadataError::Entry { byte_count });
+    }
+
+    #[test]
+    fn an_entry_that_reaches_past_the_metadata_is_an_error() {
+        let package = fixture::package_factory().write_chunk(0x13, &[0x10]);
+        let header = Header::try_from(&package).unwrap();
+
+        let metadata = Metadata::try_from((&package, &header));
+
+        let error = MetadataError::Metadata {
+            offset: 0x94,
+            ceiling: 0x90,
+        };
+        assert_eq!(metadata.unwrap_err(), error);
     }
 }

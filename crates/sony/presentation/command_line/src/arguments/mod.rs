@@ -2,11 +2,11 @@ mod identifier;
 mod name;
 
 use clap::Parser;
-use domain_driven_design_core::layer::{Layer, PresentationLayer};
+use domain_driven_design_application::layer::{Layer, PresentationLayer};
 use identifier::IdentifierArguments;
 use name::NameArguments;
-use sony_application::CatalogError;
-use sony_application::catalog::Catalog;
+use sony_application::catalog::{Catalog, CatalogError};
+use sony_infrastructure_message_digest_sha1::MessageDigest;
 use std::io::{self, Write};
 use std::process::ExitCode;
 
@@ -33,7 +33,7 @@ impl Layer for SonyArguments {
 }
 
 impl SonyArguments {
-    fn try_compose_report(&self, catalog: &Catalog) -> Result<String, CatalogError> {
+    fn try_compose_report(&self, catalog: &Catalog<MessageDigest>) -> Result<String, CatalogError> {
         match self {
             Self::Name { name } => name.try_compose_report(catalog),
             Self::Identifier { identifier } => identifier.try_compose_report(catalog),
@@ -45,7 +45,9 @@ impl SonyArguments {
         mut report: Report,
         mut errors: Errors,
     ) -> io::Result<ExitCode> {
-        let response = Catalog::try_from(()).and_then(|catalog| self.try_compose_report(&catalog));
+        let message_digest = MessageDigest::from(());
+        let catalog = Catalog::from(message_digest);
+        let response = self.try_compose_report(&catalog);
         match response {
             Ok(text) => writeln!(report, "{text}").map(|()| ExitCode::SUCCESS),
             Err(error) => writeln!(errors, "{error}").map(|()| ExitCode::FAILURE),

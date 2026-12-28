@@ -11,7 +11,8 @@ cargo run -p sony_presentation_command_line -- identifier resolve 9647570B
 ```
 
 It belongs to the layer of the presentation and has the tags `sony` and `presentation`. It depends on
-`sony_application` and names no crate of the core. It has unit tests alone, run by `cargo nextest run --profile debug -p sony_presentation_command_line`.
+`sony_application`, composes its catalog with `sony_infrastructure_message_digest_sha1` and names no
+crate of the core. It has unit tests alone, run by `cargo nextest run --profile debug -p sony_presentation_command_line`.
 
 ## The book
 

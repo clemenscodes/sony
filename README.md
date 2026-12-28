@@ -9,23 +9,26 @@ the bytes.
 
 ```toml
 [workspace.dependencies]
-bytes = { git = "https://github.com/clemenscodes/bytes", tag = "v0.0.3" }
-sony_core_archive = { git = "https://github.com/clemenscodes/sony", tag = "v0.0.8" }
+domain_driven_design_application = { git = "https://github.com/clemenscodes/ddd" }
+sony_application = { git = "https://github.com/clemenscodes/sony", tag = "v0.0.9" }
+sony_infrastructure_compression_flate2 = { git = "https://github.com/clemenscodes/sony", tag = "v0.0.9" }
+sony_infrastructure_path_digest_md5 = { git = "https://github.com/clemenscodes/sony", tag = "v0.0.9" }
 ```
 
-Every format is a crate of its own, and a project depends on the ones it reads.
+[`sony_application`](crates/sony/application/README.md) is the interface of the library: a project hands
+bytes to its services and gets files, klicensees and executables back. The core is private to it. The
+ciphers, the digests and the compression are ports, and a project composes each service with the adapters
+it needs:
 
-| Crate | What it reads |
-|---|---|
-| [`sony_core_archive`](crates/sony/core/archive/README.md) | The archive of a game, `psarc` |
-| [`sony_core_package`](crates/sony/core/package/README.md) | The package of a purchase, `pkg` |
-| [`sony_core_license`](crates/sony/core/license/README.md) | The license of a purchase, `rap` |
-| [`sony_core_edata`](crates/sony/core/edata/README.md) | The protected file of a purchase, `edat` |
-| [`sony_core_executable`](crates/sony/core/executable/README.md) | The signed executable, `EBOOT.BIN` |
-| [`sony_core_content_identifier`](crates/sony/core/content_identifier/README.md) | The name of the content of a purchase |
-| [`sony_core_name`](crates/sony/core/name/README.md) | The name of a function |
-| [`sony_core_identifier`](crates/sony/core/identifier/README.md) | The identifier a name yields |
-| [`sony_core_dictionary`](crates/sony/core/dictionary/README.md) | The names of identifiers |
+| Service | What it reads | Adapters |
+|---|---|---|
+| `archives` | The archive of a game, `psarc` | `path_digest_md5`, `compression_flate2` |
+| `packages` | The package of a purchase, `pkg` | `stream_cipher_ctr` |
+| `licenses` | The license of a purchase, `rap`, and its protected file, `edat` | `block_cipher_aes`, `authentication_code_cmac` |
+| `executables` | The signed executable, `EBOOT.BIN` | `block_cipher_aes`, `chain_cipher_cbc`, `stream_cipher_ctr`, `compression_flate2` |
+| `catalog` | The names and the identifiers of functions | `message_digest_sha1` |
+
+Every adapter is a crate whose name begins with `sony_infrastructure_`.
 
 [`sony_presentation_command_line`](crates/sony/presentation/command_line/README.md) is the program that
 derives and resolves identifiers.

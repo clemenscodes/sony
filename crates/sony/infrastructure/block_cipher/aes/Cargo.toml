@@ -1,0 +1,18 @@
+[package]
+name = "sony_infrastructure_block_cipher_aes"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The cipher of one block, decrypted with the crate aes."
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+aes.workspace = true
+domain_driven_design_application.workspace = true
+sony_application.workspace = true

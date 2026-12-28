@@ -1,40 +1,10 @@
-use std::error;
-use std::fmt;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
 pub enum LicenseError {
-    Length { bytes: usize },
+    Length { byte_count: usize },
 }
 
-impl fmt::Display for LicenseError {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Length { bytes } => {
-                write!(
-                    formatter,
-                    "[SONY] a license is sixteen bytes and this file is {bytes}."
-                )
-            }
-        }
-    }
-}
-
-impl error::Error for LicenseError {}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_file_that_is_no_license_is_shown_as_the_bytes_it_has() {
-        let bytes: usize = 20;
-
-        let error = LicenseError::Length { bytes };
-
-        let error_text = error.to_string();
-        assert_eq!(
-            error_text,
-            "[SONY] a license is sixteen bytes and this file is 20."
-        );
-    }
+impl Layer for LicenseError {
+    type Layer = DomainLayer;
 }

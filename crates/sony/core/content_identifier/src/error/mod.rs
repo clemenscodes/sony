@@ -1,41 +1,10 @@
-use bytes::byte::Byte;
-use std::error;
-use std::fmt;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
 pub enum ContentIdentifierError {
-    Letter { byte: Byte },
+    Letter { byte: u8 },
 }
 
-impl fmt::Display for ContentIdentifierError {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Letter { byte } => {
-                write!(
-                    formatter,
-                    "[SONY] a content identifier is letters and zeroes, and the byte {byte} is neither."
-                )
-            }
-        }
-    }
-}
-
-impl error::Error for ContentIdentifierError {}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_byte_that_is_no_letter_is_shown_as_the_byte_it_is() {
-        let byte = Byte::from(0xFF);
-
-        let error = ContentIdentifierError::Letter { byte };
-
-        let error_text = error.to_string();
-        assert_eq!(
-            error_text,
-            "[SONY] a content identifier is letters and zeroes, and the byte FF is neither."
-        );
-    }
+impl Layer for ContentIdentifierError {
+    type Layer = DomainLayer;
 }

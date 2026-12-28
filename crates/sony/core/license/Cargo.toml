@@ -13,6 +13,5 @@ workspace = true
 path = "src/lib.rs"
 
 [dependencies]
-aes.workspace = true
-bytes.workspace = true
-domain_driven_design_core.workspace = true
+domain_driven_design_application.workspace = true
+sony_core_blob.workspace = true

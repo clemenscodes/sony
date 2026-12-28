@@ -13,11 +13,5 @@ workspace = true
 path = "src/lib.rs"
 
 [dependencies]
-bytes.workspace = true
-domain_driven_design_core.workspace = true
-serde.workspace = true
-sha1.workspace = true
+domain_driven_design_application.workspace = true
 sony_core_name.workspace = true
-
-[dev-dependencies]
-serde_test.workspace = true

@@ -1,33 +1,23 @@
 mod error;
 
-pub mod platform;
-pub mod release;
-
 pub use error::HeaderError;
 
-use crate::header::platform::Platform;
-use crate::header::release::Release;
-use bytes::Bytes;
-use bytes::Integer;
-use bytes::blob::Blob;
-use domain_driven_design_core::layer::{DomainLayer, Layer};
-use domain_driven_design_core::value_object::ValueObject;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
+use domain_driven_design_application::value_object::ValueObject;
+use sony_core_blob::Blob;
 use sony_core_content_identifier::ContentIdentifier;
+use sony_core_field::Field;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
-pub(super) struct Header {
-    release: Release,
-    platform: Platform,
+pub struct Header {
     metadata_offset: usize,
     metadata_count: usize,
     metadata_length: usize,
     file_count: usize,
-    length: usize,
     contents_offset: usize,
     contents_length: usize,
     content_identifier: ContentIdentifier,
-    digest: Bytes<{ Header::DIGEST }>,
-    vector: Bytes<{ Header::VECTOR }>,
+    vector: [u8; Header::VECTOR],
 }
 
 impl Layer for Header {
@@ -37,71 +27,82 @@ impl Layer for Header {
 impl ValueObject for Header {}
 
 impl Header {
-    pub(super) const LENGTH: usize = 0x80;
-    pub(super) const DIGEST: usize = 16;
-    pub(super) const VECTOR: usize = 16;
+    pub const VECTOR: usize = 16;
+
+    pub(crate) const LENGTH: usize = 0x80;
 
     const MAGIC: [u8; 4] = [0x7F, 0x50, 0x4B, 0x47];
+    const RELEASE: u16 = 0x8000;
+    const PLATFORM: u16 = 1;
 
-    pub(super) fn content_identifier(&self) -> &ContentIdentifier {
+    pub(crate) fn content_identifier(&self) -> &ContentIdentifier {
         &self.content_identifier
     }
 
-    pub(super) fn metadata_offset(&self) -> usize {
+    pub(crate) fn metadata_offset(&self) -> usize {
         self.metadata_offset
     }
 
-    pub(super) fn metadata_count(&self) -> usize {
+    pub(crate) fn metadata_count(&self) -> usize {
         self.metadata_count
     }
 
-    pub(super) fn metadata_length(&self) -> usize {
+    pub(crate) fn metadata_length(&self) -> usize {
         self.metadata_length
     }
 
-    pub(super) fn file_count(&self) -> usize {
+    pub(crate) fn file_count(&self) -> usize {
         self.file_count
     }
 
-    pub(super) fn contents_offset(&self) -> usize {
+    pub(crate) fn contents_offset(&self) -> usize {
         self.contents_offset
     }
 
-    pub(super) fn contents_length(&self) -> usize {
+    pub(crate) fn contents_length(&self) -> usize {
         self.contents_length
     }
 
-    pub(super) fn vector(&self) -> Bytes<{ Self::VECTOR }> {
-        self.vector
+    pub(crate) fn vector(&self) -> &[u8; Self::VECTOR] {
+        &self.vector
+    }
+
+    fn try_check_format(header_bytes: &[u8]) -> Result<(), HeaderError> {
+        let magic: Field<4> = Field::from(&header_bytes[0x00..0x04]);
+        let magic = *magic.bytes();
+        if magic != Self::MAGIC {
+            return Err(HeaderError::Magic { magic });
+        }
+        let release: Field<2> = Field::from(&header_bytes[0x04..0x06]);
+        let release = u16::from(release);
+        if release != Self::RELEASE {
+            return Err(HeaderError::Release { release });
+        }
+        let platform: Field<2> = Field::from(&header_bytes[0x06..0x08]);
+        let platform = u16::from(platform);
+        if platform != Self::PLATFORM {
+            return Err(HeaderError::Platform { platform });
+        }
+        Ok(())
     }
 }
 
-impl From<(usize, &Blob)> for Header {
-    fn from((files, contents): (usize, &Blob)) -> Self {
-        let release = Release::default();
-        let platform = Platform::default();
+impl From<(usize, usize)> for Header {
+    fn from((file_count, contents_length): (usize, usize)) -> Self {
         let metadata_offset = Self::LENGTH;
         let metadata_count = 0;
         let metadata_length = 0;
-        let file_count = files;
         let contents_offset = Self::LENGTH;
-        let contents_length = contents.length();
-        let length = usize::saturating_add(Self::LENGTH, contents_length);
         let content_identifier = ContentIdentifier::default();
-        let digest = Bytes::default();
-        let vector = Bytes::default();
+        let vector = [0; Self::VECTOR];
         Self {
-            release,
-            platform,
             metadata_offset,
             metadata_count,
             metadata_length,
             file_count,
-            length,
             contents_offset,
             contents_length,
             content_identifier,
-            digest,
             vector,
         }
     }
@@ -109,29 +110,26 @@ impl From<(usize, &Blob)> for Header {
 
 impl From<&Header> for [u8; Header::LENGTH] {
     fn from(header: &Header) -> Self {
+        let metadata_offset: Field<4> = Field::from(header.metadata_offset);
+        let metadata_count: Field<4> = Field::from(header.metadata_count);
+        let metadata_length: Field<4> = Field::from(header.metadata_length);
+        let file_count: Field<4> = Field::from(header.file_count);
+        let length: Field<8> = Field::from(Header::LENGTH + header.contents_length);
+        let contents_offset: Field<8> = Field::from(header.contents_offset);
+        let contents_length: Field<8> = Field::from(header.contents_length);
         let mut bytes = [0; Header::LENGTH];
         bytes[0x00..0x04].copy_from_slice(&Header::MAGIC);
-        bytes[0x04..0x06].copy_from_slice(header.release.bytes());
-        bytes[0x06..0x08].copy_from_slice(header.platform.bytes());
-        let metadata_offset = header.metadata_offset as u32;
-        let metadata_count = header.metadata_count as u32;
-        let metadata_length = header.metadata_length as u32;
-        let file_count = header.file_count as u32;
-        bytes[0x08..0x0C].copy_from_slice(&metadata_offset.to_be_bytes());
-        bytes[0x0C..0x10].copy_from_slice(&metadata_count.to_be_bytes());
-        bytes[0x10..0x14].copy_from_slice(&metadata_length.to_be_bytes());
-        bytes[0x14..0x18].copy_from_slice(&file_count.to_be_bytes());
-        let length = header.length as u64;
-        let contents_offset = header.contents_offset as u64;
-        let contents_length = header.contents_length as u64;
-        bytes[0x18..0x20].copy_from_slice(&length.to_be_bytes());
-        bytes[0x20..0x28].copy_from_slice(&contents_offset.to_be_bytes());
-        bytes[0x28..0x30].copy_from_slice(&contents_length.to_be_bytes());
+        bytes[0x04..0x06].copy_from_slice(&Header::RELEASE.to_be_bytes());
+        bytes[0x06..0x08].copy_from_slice(&Header::PLATFORM.to_be_bytes());
+        bytes[0x08..0x0C].copy_from_slice(metadata_offset.bytes());
+        bytes[0x0C..0x10].copy_from_slice(metadata_count.bytes());
+        bytes[0x10..0x14].copy_from_slice(metadata_length.bytes());
+        bytes[0x14..0x18].copy_from_slice(file_count.bytes());
+        bytes[0x18..0x20].copy_from_slice(length.bytes());
+        bytes[0x20..0x28].copy_from_slice(contents_offset.bytes());
+        bytes[0x28..0x30].copy_from_slice(contents_length.bytes());
         bytes[0x30..0x60].copy_from_slice(header.content_identifier.bytes());
-        let digest = <[u8; Header::DIGEST]>::from(header.digest);
-        let vector = <[u8; Header::VECTOR]>::from(header.vector);
-        bytes[0x60..0x70].copy_from_slice(&digest);
-        bytes[0x70..0x80].copy_from_slice(&vector);
+        bytes[0x70..0x80].copy_from_slice(&header.vector);
         bytes
     }
 }
@@ -140,68 +138,34 @@ impl TryFrom<&Blob> for Header {
     type Error = HeaderError;
 
     fn try_from(package: &Blob) -> Result<Self, Self::Error> {
-        let header_bytes = package.try_read_bytes::<{ Header::LENGTH }>(0);
-        let Ok(header_bytes) = header_bytes else {
-            let bytes = package.length();
-            return Err(HeaderError::Length { bytes });
-        };
-        let header_bytes = <[u8; Header::LENGTH]>::from(header_bytes);
-        let mut magic_bytes = [0; 4];
-        magic_bytes.copy_from_slice(&header_bytes[0x00..0x04]);
-        if magic_bytes != Self::MAGIC {
-            let magic = Bytes::from(magic_bytes);
-            return Err(HeaderError::Magic { magic });
-        }
-        let mut release_bytes = [0; Release::LENGTH];
-        release_bytes.copy_from_slice(&header_bytes[0x04..0x06]);
-        let release = Release::try_from(release_bytes)?;
-        let mut platform_bytes = [0; Platform::LENGTH];
-        platform_bytes.copy_from_slice(&header_bytes[0x06..0x08]);
-        let platform = Platform::try_from(platform_bytes)?;
-        let mut field_bytes = [0; 4];
-        field_bytes.copy_from_slice(&header_bytes[0x08..0x0C]);
-        let metadata_offset = Integer::from(field_bytes);
-        field_bytes.copy_from_slice(&header_bytes[0x0C..0x10]);
-        let metadata_count = Integer::from(field_bytes);
-        field_bytes.copy_from_slice(&header_bytes[0x10..0x14]);
-        let metadata_length = Integer::from(field_bytes);
-        field_bytes.copy_from_slice(&header_bytes[0x14..0x18]);
-        let file_count = Integer::from(field_bytes);
+        let header_bytes = package.try_read_chunk(0, Self::LENGTH)?;
+        Self::try_check_format(header_bytes)?;
+        let content_identifier: Field<{ ContentIdentifier::LENGTH }> = Field::from(
+            &header_bytes[0x30..0x60],
+        );
+        let content_identifier = ContentIdentifier::try_from(*content_identifier.bytes())?;
+        let metadata_offset: Field<4> = Field::from(&header_bytes[0x08..0x0C]);
         let metadata_offset = usize::from(metadata_offset);
+        let metadata_count: Field<4> = Field::from(&header_bytes[0x0C..0x10]);
         let metadata_count = usize::from(metadata_count);
+        let metadata_length: Field<4> = Field::from(&header_bytes[0x10..0x14]);
         let metadata_length = usize::from(metadata_length);
+        let file_count: Field<4> = Field::from(&header_bytes[0x14..0x18]);
         let file_count = usize::from(file_count);
-        let mut word_bytes = [0; 8];
-        word_bytes.copy_from_slice(&header_bytes[0x18..0x20]);
-        let length = Integer::from(word_bytes);
-        word_bytes.copy_from_slice(&header_bytes[0x20..0x28]);
-        let contents_offset = Integer::from(word_bytes);
-        word_bytes.copy_from_slice(&header_bytes[0x28..0x30]);
-        let contents_length = Integer::from(word_bytes);
-        let length = usize::from(length);
+        let contents_offset: Field<8> = Field::from(&header_bytes[0x20..0x28]);
         let contents_offset = usize::from(contents_offset);
+        let contents_length: Field<8> = Field::from(&header_bytes[0x28..0x30]);
         let contents_length = usize::from(contents_length);
-        let mut content_identifier = [0; ContentIdentifier::LENGTH];
-        content_identifier.copy_from_slice(&header_bytes[0x30..0x60]);
-        let content_identifier = ContentIdentifier::try_from(content_identifier)?;
-        let mut digest_bytes = [0; Self::DIGEST];
-        digest_bytes.copy_from_slice(&header_bytes[0x60..0x70]);
-        let digest = Bytes::from(digest_bytes);
-        let mut vector_bytes = [0; Self::VECTOR];
-        vector_bytes.copy_from_slice(&header_bytes[0x70..Self::LENGTH]);
-        let vector = Bytes::from(vector_bytes);
+        let vector: Field<{ Header::VECTOR }> = Field::from(&header_bytes[0x70..0x80]);
+        let vector = *vector.bytes();
         Ok(Self {
-            release,
-            platform,
             metadata_offset,
             metadata_count,
             metadata_length,
             file_count,
-            length,
             contents_offset,
             contents_length,
             content_identifier,
-            digest,
             vector,
         })
     }
@@ -210,124 +174,76 @@ impl TryFrom<&Blob> for Header {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sony_core_content_identifier::ContentIdentifierError;
 
-    #[test]
-    fn the_header_of_the_golden_weapons_pack_is_read_back_as_the_bytes_it_came_from() {
-        let mut package = Blob::zeroes(Header::LENGTH);
-        package
-            .try_write_blob(0x00, [0x7F, 0x50, 0x4B, 0x47])
-            .unwrap();
-        package.try_write_blob(0x04, [0x80, 0x00]).unwrap();
-        package.try_write_blob(0x06, [0x00, 0x01]).unwrap();
-        package
-            .try_write_blob(0x08, u32::to_be_bytes(0xC0))
-            .unwrap();
-        package.try_write_blob(0x0C, u32::to_be_bytes(8)).unwrap();
-        package
-            .try_write_blob(0x10, u32::to_be_bytes(0xC0))
-            .unwrap();
-        package.try_write_blob(0x14, u32::to_be_bytes(12)).unwrap();
-        package
-            .try_write_blob(0x18, u64::to_be_bytes(318864))
-            .unwrap();
-        package
-            .try_write_blob(0x20, u64::to_be_bytes(0x180))
-            .unwrap();
-        package
-            .try_write_blob(0x28, u64::to_be_bytes(318384))
-            .unwrap();
-        package
-            .try_write_blob(0x30, *b"EP0000-XBRK00000_00-XBREAKTESTLABEL0")
-            .unwrap();
+    mod fixture {
+        use super::*;
 
-        let header = Header::try_from(&package).unwrap();
-
-        let bytes = Blob::from(<[u8; Header::LENGTH]>::from(&header));
-        assert_eq!(bytes, package);
+        pub(super) fn blob_factory() -> Blob {
+            let header = Header::from((2, 3));
+            let bytes = <[u8; Header::LENGTH]>::from(&header);
+            Blob::from(bytes.as_slice())
+        }
     }
 
     #[test]
-    fn the_content_identifier_of_a_header_is_the_one_its_license_names() {
-        let mut package = Blob::zeroes(Header::LENGTH);
-        package
-            .try_write_blob(0x00, [0x7F, 0x50, 0x4B, 0x47])
-            .unwrap();
-        package.try_write_blob(0x04, [0x80, 0x00]).unwrap();
-        package.try_write_blob(0x06, [0x00, 0x01]).unwrap();
-        package
-            .try_write_blob(0x30, *b"EP0000-XBRK00000_00-XBREAKTESTLABEL0")
-            .unwrap();
+    fn a_header_goes_out_to_bytes_and_comes_back_the_same() {
+        let blob = fixture::blob_factory();
 
-        let header = Header::try_from(&package).unwrap();
+        let header = Header::try_from(&blob).unwrap();
 
-        let content_identifier = header.content_identifier().to_string();
-        assert_eq!(content_identifier, "EP0000-XBRK00000_00-XBREAKTESTLABEL0");
+        assert_eq!(header, Header::from((2, 3)));
+        assert_eq!(&blob.bytes()[0x18..0x20], &[0, 0, 0, 0, 0, 0, 0, 0x83]);
     }
 
     #[test]
-    fn a_content_identifier_of_bytes_that_are_no_letters_is_an_error() {
-        let mut bytes = Blob::zeroes(Header::LENGTH);
-        bytes
-            .try_write_blob(0x00, [0x7F, 0x50, 0x4B, 0x47])
-            .unwrap();
-        bytes.try_write_blob(0x04, [0x80, 0x00]).unwrap();
-        bytes.try_write_blob(0x06, [0x00, 0x01]).unwrap();
-        bytes.try_write_blob(0x30, [0xFF]).unwrap();
+    fn another_magic_is_an_error() {
+        let blob = fixture::blob_factory().write_chunk(0x00, b"PSAR");
 
-        let header = Header::try_from(&bytes);
+        let header = Header::try_from(&blob);
 
-        assert!(header.is_err());
-    }
-
-    #[test]
-    fn a_file_that_does_not_begin_with_the_magic_of_a_package_is_no_package() {
-        let mut package = Blob::zeroes(Header::LENGTH);
-        package.try_write_blob(0x00, *b"PSAR").unwrap();
-
-        let header = Header::try_from(&package);
-
-        let magic = Bytes::from([0x50, 0x53, 0x41, 0x52]);
+        let magic = *b"PSAR";
         assert_eq!(header.unwrap_err(), HeaderError::Magic { magic });
     }
 
     #[test]
     fn a_file_shorter_than_a_header_is_an_error() {
-        let package = Blob::from([0x7F, 0x50, 0x4B, 0x47]);
+        let blob = Blob::from([0x7F, 0x50, 0x4B, 0x47].as_slice());
 
-        let header = Header::try_from(&package);
+        let header = Header::try_from(&blob);
 
-        let bytes: usize = 4;
-        assert_eq!(header.unwrap_err(), HeaderError::Length { bytes });
+        let byte_count: usize = 4;
+        assert_eq!(header.unwrap_err(), HeaderError::Length { byte_count });
     }
 
     #[test]
-    fn a_package_the_store_never_served_is_an_error() {
-        let mut package = Blob::zeroes(Header::LENGTH);
-        package
-            .try_write_blob(0x00, [0x7F, 0x50, 0x4B, 0x47])
-            .unwrap();
-        package.try_write_blob(0x06, [0x00, 0x01]).unwrap();
+    fn another_release_is_an_error() {
+        let blob = fixture::blob_factory().write_chunk(0x04, &[0, 0]);
 
-        let header = Header::try_from(&package);
+        let header = Header::try_from(&blob);
 
-        let release = Integer::from([0x00, 0x00]);
-        let release = release::ReleaseError::Release { release };
+        let release: u16 = 0;
         assert_eq!(header.unwrap_err(), HeaderError::Release { release });
     }
 
     #[test]
-    fn a_package_of_a_handheld_is_an_error() {
-        let mut package = Blob::zeroes(Header::LENGTH);
-        package
-            .try_write_blob(0x00, [0x7F, 0x50, 0x4B, 0x47])
-            .unwrap();
-        package.try_write_blob(0x04, [0x80, 0x00]).unwrap();
-        package.try_write_blob(0x06, [0x00, 0x02]).unwrap();
+    fn another_platform_is_an_error() {
+        let blob = fixture::blob_factory().write_chunk(0x07, &[2]);
 
-        let header = Header::try_from(&package);
+        let header = Header::try_from(&blob);
 
-        let platform = Integer::from([0x00, 0x02]);
-        let platform = platform::PlatformError::Platform { platform };
+        let platform: u16 = 2;
         assert_eq!(header.unwrap_err(), HeaderError::Platform { platform });
+    }
+
+    #[test]
+    fn a_content_identifier_with_a_byte_that_is_no_letter_is_an_error() {
+        let blob = fixture::blob_factory().write_chunk(0x30, &[1]);
+
+        let header = Header::try_from(&blob);
+
+        let content_identifier = ContentIdentifierError::Letter { byte: 1 };
+        let error = HeaderError::ContentIdentifier { content_identifier };
+        assert_eq!(header.unwrap_err(), error);
     }
 }

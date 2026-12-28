@@ -22,5 +22,6 @@ formats with code of its own.
 
 ## Approach
 
-One family of crates, `sony`. The core has one crate for every format, the application has the use cases
-of names and identifiers, and the presentation has the command line.
+One family of crates, `sony`. The core has one crate for every format and knows its rules alone. The
+application has the use cases of every format and declares the ciphers, the digests and the compression as
+ports, the infrastructure has one adapter for each of them, and the presentation has the command line.
