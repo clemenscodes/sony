@@ -35,7 +35,7 @@ let
   crateChecks = composeChecks "" (
     crate:
     callPackage ./crate {
-      inherit craneLibrary;
+      inherit craneLibrary gates;
       inherit (crate) name;
       inherit (checkSetting crate)
         inputs
@@ -58,6 +58,7 @@ let
         features
         tools
         ;
+      endToEnd = isEndToEnd crate;
       source = crateSource (crate // { paths = crate.paths ++ [ "gates.toml" ]; });
     }
   );

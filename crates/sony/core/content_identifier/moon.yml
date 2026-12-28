@@ -4,4 +4,4 @@ id: 'sony_core_content_identifier'
 language: 'rust'
 stack: 'systems'
 layer: 'library'
-tags: ['crate', 'sony', 'domain']
+tags: ['crate', 'sony', 'domain', 'nostd']

@@ -4,7 +4,7 @@ id: 'sony_core_identifier'
 language: 'rust'
 stack: 'systems'
 layer: 'library'
-tags: ['crate', 'sony', 'domain']
+tags: ['crate', 'sony', 'domain', 'nostd']
 
 dependsOn:
   - 'sony_core_name'

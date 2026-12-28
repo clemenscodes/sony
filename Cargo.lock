@@ -119,9 +119,9 @@ dependencies = [
 
 [[package]]
 name = "clap"
-version = "4.6.6"
+version = "4.6.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "473c7e07f409a8d772161724aa8db6a765a2532a70f9667eeb7b49d3d02fbdca"
+checksum = "50066ca966813ca8957ee15361752f19424a8ff620dbe9c8993d9f99d99b04b3"
 dependencies = [
  "clap_builder",
  "clap_derive",
@@ -129,9 +129,9 @@ dependencies = [
 
 [[package]]
 name = "clap_builder"
-version = "4.6.6"
+version = "4.6.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7b48fea5a88e9ae728a2dcbedbfc0e730f7d60da42e1cb049a83c9fb8b789889"
+checksum = "a0ed97c96ef4efb3cc84e09fa388df4463e7cc3224ec38d7b1d9e45749333590"
 dependencies = [
  "anstream",
  "anstyle",
@@ -141,9 +141,9 @@ dependencies = [
 
 [[package]]
 name = "clap_derive"
-version = "4.6.4"
+version = "4.6.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d012d2b9d65aca7f18f4d9878a045bc17899bba951561ba5ec3c2ba1eed9a061"
+checksum = "b4c174f11f949b9ca8c60580925e282b9cbd5454750e506f08648b2038080cd7"
 dependencies = [
  "heck",
  "proc-macro2",
@@ -271,9 +271,9 @@ checksum = "3e0f1c7c3a72c66fd80abe965175f7523475c0489a87d3ff9d6e8c87d87a9d2d"
 
 [[package]]
 name = "flate2"
-version = "1.1.11"
+version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "626d4928326b646e70f65ed36fc7cf9f206bdb68a0019ee7c6b4709da4e084c4"
+checksum = "975a0ab832310b6b56696e262b2e54af2f39ef6bdf51a5b82a2f559d5e3986c7"
 dependencies = [
  "crc32fast",
  "libz-sys",
@@ -386,7 +386,7 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "sony_application"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "domain_driven_design_application",
  "sony_core_archive",
@@ -403,7 +403,7 @@ dependencies = [
 
 [[package]]
 name = "sony_core_archive"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "domain_driven_design_application",
  "sony_core_blob",
@@ -412,7 +412,7 @@ dependencies = [
 
 [[package]]
 name = "sony_core_blob"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "domain_driven_design_application",
  "sony_core_field",
@@ -420,14 +420,14 @@ dependencies = [
 
 [[package]]
 name = "sony_core_content_identifier"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "domain_driven_design_application",
 ]
 
 [[package]]
 name = "sony_core_dictionary"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "domain_driven_design_application",
  "sony_core_identifier",
@@ -436,7 +436,7 @@ dependencies = [
 
 [[package]]
 name = "sony_core_edata"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "domain_driven_design_application",
  "sony_core_blob",
@@ -446,7 +446,7 @@ dependencies = [
 
 [[package]]
 name = "sony_core_executable"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "domain_driven_design_application",
  "sony_core_blob",
@@ -455,14 +455,14 @@ dependencies = [
 
 [[package]]
 name = "sony_core_field"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "domain_driven_design_application",
 ]
 
 [[package]]
 name = "sony_core_identifier"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "domain_driven_design_application",
  "sony_core_name",
@@ -470,7 +470,7 @@ dependencies = [
 
 [[package]]
 name = "sony_core_license"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "domain_driven_design_application",
  "sony_core_blob",
@@ -478,14 +478,14 @@ dependencies = [
 
 [[package]]
 name = "sony_core_name"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "domain_driven_design_application",
 ]
 
 [[package]]
 name = "sony_core_package"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "domain_driven_design_application",
  "sony_core_blob",
@@ -495,7 +495,7 @@ dependencies = [
 
 [[package]]
 name = "sony_infrastructure_authentication_code_cmac"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "aes",
  "cmac",
@@ -505,7 +505,7 @@ dependencies = [
 
 [[package]]
 name = "sony_infrastructure_block_cipher_aes"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "aes",
  "domain_driven_design_application",
@@ -514,7 +514,7 @@ dependencies = [
 
 [[package]]
 name = "sony_infrastructure_chain_cipher_cbc"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "aes",
  "cbc",
@@ -524,7 +524,7 @@ dependencies = [
 
 [[package]]
 name = "sony_infrastructure_compression_flate2"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "domain_driven_design_application",
  "flate2",
@@ -533,7 +533,7 @@ dependencies = [
 
 [[package]]
 name = "sony_infrastructure_message_digest_sha1"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "domain_driven_design_application",
  "sha1",
@@ -542,7 +542,7 @@ dependencies = [
 
 [[package]]
 name = "sony_infrastructure_path_digest_md5"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "domain_driven_design_application",
  "md-5",
@@ -551,7 +551,7 @@ dependencies = [
 
 [[package]]
 name = "sony_infrastructure_stream_cipher_ctr"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "aes",
  "ctr",
@@ -561,7 +561,7 @@ dependencies = [
 
 [[package]]
 name = "sony_presentation_command_line"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "clap",
  "domain_driven_design_application",
@@ -577,9 +577,9 @@ checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
 
 [[package]]
 name = "syn"
-version = "3.0.5"
+version = "3.0.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "12df2e0110f65b775f769bb17ef989067a1d931b2eb822bd4346631eeada89f9"
+checksum = "b72eeaa69e2cd64084ba427a92c2838858189ee7942021345e2e5cedf20f3ae5"
 dependencies = [
  "proc-macro2",
  "quote",

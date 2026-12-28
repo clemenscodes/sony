@@ -4,4 +4,4 @@ id: 'sony_core_name'
 language: 'rust'
 stack: 'systems'
 layer: 'library'
-tags: ['crate', 'sony', 'domain']
+tags: ['crate', 'sony', 'domain', 'nostd']

@@ -24,13 +24,14 @@ members = [
 ]
 
 [workspace.package]
-version = "0.0.10"
+version = "0.0.11"
 edition = "2024"
 publish = false
 license = "MIT"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
+warnings = "deny"
 
 [workspace.lints.clippy]
 
@@ -40,11 +41,11 @@ name = "sony"
 [workspace.dependencies]
 aes = "=0.9.3"
 cbc = "=0.2.1"
-clap = { version = "=4.6.6", features = ["derive", "env", "string"] }
+clap = { version = "=4.6.10", features = ["derive", "env", "string"] }
 cmac = "=0.8.0"
 ctr = "=0.10.1"
 domain_driven_design_application = { git = "https://github.com/clemenscodes/ddd" }
-flate2 = { version = "=1.1.11", default-features = false, features = ["zlib"] }
+flate2 = { version = "=1.2.0", default-features = false, features = ["zlib"] }
 md-5 = "=0.11.0"
 sha1 = "=0.11.0"
 sony_application = { path = "crates/sony/application" }
