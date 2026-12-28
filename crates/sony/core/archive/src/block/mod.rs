@@ -5,6 +5,7 @@ use domain_driven_design_application::value_object::ValueObject;
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct Block {
     bytes: Vec<u8>,
+    unpacked_length: usize,
 }
 
 impl Layer for Block {
@@ -14,14 +15,16 @@ impl Layer for Block {
 impl ValueObject for Block {}
 
 impl Block {
-    const STREAM: u8 = 0x78;
-
     pub fn bytes(&self) -> &[u8] {
         &self.bytes
     }
 
     pub fn has_packing(&self) -> bool {
-        self.bytes.first() == Some(&Self::STREAM)
+        self.bytes.len() < self.unpacked_length
+    }
+
+    pub fn unpacked_length(&self) -> usize {
+        self.unpacked_length
     }
 
     pub(crate) fn length(&self) -> usize {
@@ -29,19 +32,26 @@ impl Block {
     }
 }
 
-impl From<Vec<u8>> for Block {
-    fn from(bytes: Vec<u8>) -> Self {
-        Self { bytes }
+impl From<(Vec<u8>, usize)> for Block {
+    fn from((bytes, unpacked_length): (Vec<u8>, usize)) -> Self {
+        Self {
+            bytes,
+            unpacked_length,
+        }
     }
 }
 
 impl From<(&[u8], Vec<u8>)> for Block {
     fn from((chunk, packing): (&[u8], Vec<u8>)) -> Self {
+        let unpacked_length = chunk.len();
         let bytes = match packing.len() < chunk.len() {
             true => packing,
             false => chunk.to_vec(),
         };
-        Self { bytes }
+        Self {
+            bytes,
+            unpacked_length,
+        }
     }
 }
 
@@ -66,11 +76,12 @@ mod tests {
         assert!(block.has_packing());
         assert_eq!(block.bytes(), &packing);
         assert_eq!(block.length(), 3);
+        assert_eq!(block.unpacked_length(), 9);
     }
 
     #[test]
     fn a_chunk_its_packing_makes_no_shorter_is_the_block() {
-        let chunk = [7; 3];
+        let chunk = [0x78, 7, 7];
         let packing = vec![0x78, 1, 2];
 
         let block = Block::from((chunk.as_slice(), packing));

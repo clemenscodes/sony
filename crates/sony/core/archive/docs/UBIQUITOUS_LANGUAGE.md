@@ -53,9 +53,9 @@
 | Select Record | To select the record at an index and compare it with a path and its digest. |
 | Separator | The slash between two steps of a file path. |
 | Sony Core Archive | The crate sony_core_archive, the archive of a PlayStation game. |
-| Stream | The first byte of a stream of zlib, which marks a packed block. |
 | Table | The part in front of the blocks: the header, the records and the lengths of the blocks. |
 | Text | The characters of a manifest. |
 | Unpack Block | To restore the bytes of a block from their packing. |
+| Unpacked Length | The count of bytes of a file a block contains, before it is packed. |
 | Version | The version of the format of an archive, a major and a minor one. |
 | Zlib | The one algorithm that packs the archives this crate reads. |

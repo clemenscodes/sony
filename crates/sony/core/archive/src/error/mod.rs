@@ -6,12 +6,29 @@ use sony_core_blob::BlobError;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum ArchiveError {
-    Length { byte_count: usize },
-    Header { header: HeaderError },
-    Manifest { manifest: ManifestError },
-    Block { index: usize },
-    Digest { letters: String },
-    FirstBlock { letters: String },
+    Length {
+        byte_count: usize,
+    },
+    Header {
+        header: HeaderError,
+    },
+    Manifest {
+        manifest: ManifestError,
+    },
+    Block {
+        index: usize,
+    },
+    BlockLength {
+        index: usize,
+        byte_count: usize,
+        length: usize,
+    },
+    Digest {
+        letters: String,
+    },
+    FirstBlock {
+        letters: String,
+    },
 }
 
 impl Layer for ArchiveError {

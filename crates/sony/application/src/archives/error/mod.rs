@@ -42,6 +42,16 @@ pub enum ArchiveError {
     Block {
         index: usize,
     },
+    BlockLength {
+        index: usize,
+        byte_count: usize,
+        length: usize,
+    },
+    UnpackedLength {
+        index: usize,
+        byte_count: usize,
+        length: usize,
+    },
     Packing {
         byte_count: usize,
     },
@@ -58,6 +68,15 @@ impl From<sony_core_archive::ArchiveError> for ArchiveError {
             sony_core_archive::ArchiveError::Header { header } => Self::from(header),
             sony_core_archive::ArchiveError::Manifest { manifest } => Self::from(manifest),
             sony_core_archive::ArchiveError::Block { index } => Self::Block { index },
+            sony_core_archive::ArchiveError::BlockLength {
+                index,
+                byte_count,
+                length,
+            } => Self::BlockLength {
+                index,
+                byte_count,
+                length,
+            },
             sony_core_archive::ArchiveError::Digest { letters } => Self::Digest { letters },
             sony_core_archive::ArchiveError::FirstBlock { letters } => Self::FirstBlock { letters },
         }
@@ -173,6 +192,26 @@ impl fmt::Display for ArchiveError {
                     "[SONY] this archive ends before its block {index}."
                 )
             }
+            Self::BlockLength {
+                index,
+                byte_count,
+                length,
+            } => {
+                write!(
+                    formatter,
+                    "[SONY] the block {index} of this archive is {byte_count} bytes and its part of the file is {length}."
+                )
+            }
+            Self::UnpackedLength {
+                index,
+                byte_count,
+                length,
+            } => {
+                write!(
+                    formatter,
+                    "[SONY] the block {index} of this archive unpacks to {byte_count} bytes and its part of the file is {length}."
+                )
+            }
             Self::Packing { byte_count } => {
                 let error = CompressionError::Packing {
                     byte_count: *byte_count,
@@ -257,6 +296,31 @@ mod tests {
         let expectations = [
             "[SONY] the manifest of this archive names 9 files and the records value otherwise.",
             "[SONY] /one.pak is no path from the root of an archive to a file.",
+        ];
+        assert_eq!(texts, expectations);
+    }
+
+    #[test]
+    fn a_block_of_another_length_states_both_lengths() {
+        let error = sony_core_archive::ArchiveError::BlockLength {
+            index: 3,
+            byte_count: 70,
+            length: 40,
+        };
+        let errors = [
+            ArchiveError::from(error),
+            ArchiveError::UnpackedLength {
+                index: 3,
+                byte_count: 30,
+                length: 40,
+            },
+        ];
+
+        let texts = errors.map(|error| error.to_string());
+
+        let expectations = [
+            "[SONY] the block 3 of this archive is 70 bytes and its part of the file is 40.",
+            "[SONY] the block 3 of this archive unpacks to 30 bytes and its part of the file is 40.",
         ];
         assert_eq!(texts, expectations);
     }

@@ -46,12 +46,21 @@ impl<Adapters: ArchiveAdapters> Archives<Adapters> {
         Digest::from(digest)
     }
 
-    fn try_unpack_block(&self, block: Block, ceiling: usize) -> Result<Vec<u8>, ArchiveError> {
+    fn try_unpack_block(&self, index: usize, block: Block) -> Result<Vec<u8>, ArchiveError> {
         if !block.has_packing() {
             return Ok(Vec::from(block));
         }
-        let bytes = self.compression.try_unpack_bytes(block.bytes(), ceiling);
-        bytes.map_err(ArchiveError::from)
+        let length = block.unpacked_length();
+        let bytes = self.compression.try_unpack_bytes(block.bytes(), length)?;
+        let byte_count = bytes.len();
+        if byte_count != length {
+            return Err(ArchiveError::UnpackedLength {
+                index,
+                byte_count,
+                length,
+            });
+        }
+        Ok(bytes)
     }
 
     fn try_unpack_record(
@@ -60,16 +69,15 @@ impl<Adapters: ArchiveAdapters> Archives<Adapters> {
         record: &Record,
     ) -> Result<Vec<u8>, ArchiveError> {
         let length = record.file_length();
-        let ceiling = archive.block_length();
         let mut bytes = Vec::new();
         let mut block_index = record.first_block();
         while bytes.len() < length {
-            let block = archive.try_read_block(block_index)?;
-            let chunk = self.try_unpack_block(block, ceiling)?;
+            let remnant_length = length - bytes.len();
+            let block = archive.try_read_block(block_index, remnant_length)?;
+            let chunk = self.try_unpack_block(block_index, block)?;
             bytes.extend(chunk);
             block_index += 1;
         }
-        bytes.truncate(length);
         Ok(bytes)
     }
 
@@ -191,6 +199,21 @@ mod tests {
     }
 
     #[test]
+    fn a_raw_block_that_begins_like_a_packing_comes_out_of_its_archive() {
+        let archives = fixture::archives_factory();
+        let mut bytes = [0x78, 0xDA].repeat(Archive::BLOCK / 2);
+        bytes.extend([0x78, 0xDA, 1]);
+        let file = File::from((String::from("one.pak"), bytes));
+        let composition = Composition::from(vec![file.clone()]);
+        let archive = archives.resolve_query(composition).unwrap();
+        let contents = archives.resolve_query(Inspection::from(archive)).unwrap();
+
+        let file_copy = archives.resolve_query(Extraction::from((&contents, 0)));
+
+        assert_eq!(file_copy, Ok(file));
+    }
+
+    #[test]
     fn a_composition_with_a_path_that_is_no_path_is_an_error() {
         let archives = fixture::archives_factory();
         let file = File::from((String::from("/one.pak"), Vec::new()));
@@ -226,27 +249,61 @@ mod tests {
     }
 
     #[test]
-    fn a_manifest_that_reaches_past_the_blocks_is_an_error() {
+    fn a_manifest_longer_than_its_record_states_is_an_error() {
         let archives = fixture::archives_factory();
         let mut archive = fixture::archive_factory();
-        archive[0x35] = 1;
+        archive[0x38] = 22;
 
         let contents = archives.resolve_query(Inspection::from(archive));
 
-        let index: usize = 3;
-        assert_eq!(contents.unwrap_err(), ArchiveError::Block { index });
+        let error = ArchiveError::BlockLength {
+            index: 0,
+            byte_count: 23,
+            length: 22,
+        };
+        assert_eq!(contents.unwrap_err(), error);
     }
 
     #[test]
     fn a_manifest_that_names_too_few_files_is_an_error() {
         let archives = fixture::archives_factory();
         let mut archive = fixture::archive_factory();
-        archive[0x38] = 7;
+        archive[0x87] = b'x';
 
         let contents = archives.resolve_query(Inspection::from(archive));
 
         let count: usize = 1;
         assert_eq!(contents.unwrap_err(), ArchiveError::Manifest { count });
+    }
+
+    #[test]
+    fn a_file_that_reaches_past_the_blocks_is_an_error() {
+        let archives = fixture::archives_factory();
+        let mut archive = fixture::archive_factory();
+        archive[0x74] = 1;
+        let contents = archives.resolve_query(Inspection::from(archive)).unwrap();
+
+        let file = archives.resolve_query(Extraction::from((&contents, 1)));
+
+        let index: usize = 3;
+        assert_eq!(file.unwrap_err(), ArchiveError::Block { index });
+    }
+
+    #[test]
+    fn a_block_that_unpacks_to_too_few_bytes_is_an_error() {
+        let archives = fixture::archives_factory();
+        let mut archive = fixture::archive_factory();
+        archive[0x9E] = 0;
+        let contents = archives.resolve_query(Inspection::from(archive)).unwrap();
+
+        let file = archives.resolve_query(Extraction::from((&contents, 0)));
+
+        let error = ArchiveError::UnpackedLength {
+            index: 1,
+            byte_count: 0,
+            length: Archive::BLOCK,
+        };
+        assert_eq!(file.unwrap_err(), error);
     }
 
     #[test]

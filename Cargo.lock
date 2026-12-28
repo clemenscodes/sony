@@ -386,7 +386,7 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "sony_application"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "domain_driven_design_application",
  "sony_core_archive",
@@ -403,7 +403,7 @@ dependencies = [
 
 [[package]]
 name = "sony_core_archive"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "domain_driven_design_application",
  "sony_core_blob",
@@ -412,7 +412,7 @@ dependencies = [
 
 [[package]]
 name = "sony_core_blob"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "domain_driven_design_application",
  "sony_core_field",
@@ -420,14 +420,14 @@ dependencies = [
 
 [[package]]
 name = "sony_core_content_identifier"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "domain_driven_design_application",
 ]
 
 [[package]]
 name = "sony_core_dictionary"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "domain_driven_design_application",
  "sony_core_identifier",
@@ -436,7 +436,7 @@ dependencies = [
 
 [[package]]
 name = "sony_core_edata"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "domain_driven_design_application",
  "sony_core_blob",
@@ -446,7 +446,7 @@ dependencies = [
 
 [[package]]
 name = "sony_core_executable"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "domain_driven_design_application",
  "sony_core_blob",
@@ -455,14 +455,14 @@ dependencies = [
 
 [[package]]
 name = "sony_core_field"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "domain_driven_design_application",
 ]
 
 [[package]]
 name = "sony_core_identifier"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "domain_driven_design_application",
  "sony_core_name",
@@ -470,7 +470,7 @@ dependencies = [
 
 [[package]]
 name = "sony_core_license"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "domain_driven_design_application",
  "sony_core_blob",
@@ -478,14 +478,14 @@ dependencies = [
 
 [[package]]
 name = "sony_core_name"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "domain_driven_design_application",
 ]
 
 [[package]]
 name = "sony_core_package"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "domain_driven_design_application",
  "sony_core_blob",
@@ -495,7 +495,7 @@ dependencies = [
 
 [[package]]
 name = "sony_infrastructure_authentication_code_cmac"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "aes",
  "cmac",
@@ -505,7 +505,7 @@ dependencies = [
 
 [[package]]
 name = "sony_infrastructure_block_cipher_aes"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "aes",
  "domain_driven_design_application",
@@ -514,7 +514,7 @@ dependencies = [
 
 [[package]]
 name = "sony_infrastructure_chain_cipher_cbc"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "aes",
  "cbc",
@@ -524,7 +524,7 @@ dependencies = [
 
 [[package]]
 name = "sony_infrastructure_compression_flate2"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "domain_driven_design_application",
  "flate2",
@@ -533,7 +533,7 @@ dependencies = [
 
 [[package]]
 name = "sony_infrastructure_message_digest_sha1"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "domain_driven_design_application",
  "sha1",
@@ -542,7 +542,7 @@ dependencies = [
 
 [[package]]
 name = "sony_infrastructure_path_digest_md5"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "domain_driven_design_application",
  "md-5",
@@ -551,7 +551,7 @@ dependencies = [
 
 [[package]]
 name = "sony_infrastructure_stream_cipher_ctr"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "aes",
  "ctr",
@@ -561,7 +561,7 @@ dependencies = [
 
 [[package]]
 name = "sony_presentation_command_line"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "clap",
  "domain_driven_design_application",

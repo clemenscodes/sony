@@ -28,7 +28,7 @@ rust = [
   "IntoIterator", "is_ascii_alphanumeric", "is_ascii_hexdigit", "is_ascii_lowercase", "is_empty",
   "is_err", "is_ok", "is_some", "Item", "iter", "iter_mut", "Iterator", "join", "len", "map",
   "map_err", "MAX", "min", "new", "no_std", "None", "Ok", "ok_or", "Option", "or", "Ord", "parse",
-  "PartialEq", "PartialOrd", "push", "resize", "Result", "rev", "saturating_add",
+  "PartialEq", "PartialOrd", "push", "repeat", "resize", "Result", "rev", "saturating_add",
   "saturating_mul", "saturating_sub", "self", "Some", "split", "starts_with", "static", "std",
   "str", "String", "string", "sum", "take", "take_while", "test", "to_be_bytes", "to_le_bytes",
   "to_string", "to_vec", "ToString", "trim", "truncate", "try_for_each", "try_from", "try_into",

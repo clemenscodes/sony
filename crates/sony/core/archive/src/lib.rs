@@ -46,10 +46,6 @@ impl Archive {
 
     const MANIFEST: usize = 0;
 
-    pub fn block_length(&self) -> usize {
-        self.header.block_length()
-    }
-
     pub fn try_read_manifest_record(&self) -> Result<&Record, ArchiveError> {
         let record = self.try_read_record(Self::MANIFEST)?;
         if record.digest() != &Digest::default() {
@@ -87,13 +83,23 @@ impl Archive {
         Ok(record)
     }
 
-    pub fn try_read_block(&self, index: usize) -> Result<Block, ArchiveError> {
+    pub fn try_read_block(&self, index: usize, length: usize) -> Result<Block, ArchiveError> {
         let block_range = self.block_offsets.get(index..index + 2);
         let Some(&[offset, block_end]) = block_range else {
             return Err(ArchiveError::Block { index });
         };
+        let unpacked_length = length.min(self.header.block_length());
+        let byte_count = block_end - offset;
+        if byte_count > unpacked_length {
+            let length = unpacked_length;
+            return Err(ArchiveError::BlockLength {
+                index,
+                byte_count,
+                length,
+            });
+        }
         let chunk = &self.blob.bytes()[offset..block_end];
-        Ok(Block::from(chunk.to_vec()))
+        Ok(Block::from((chunk.to_vec(), unpacked_length)))
     }
 
     fn try_read_record(&self, index: usize) -> Result<&Record, ArchiveError> {
@@ -213,12 +219,12 @@ mod tests {
         use super::*;
 
         pub(super) fn archive_factory() -> Archive {
-            let manifest_block = Block::from(b"one.pak".to_vec());
+            let manifest_block = Block::from((b"one.pak".to_vec(), 7));
             let manifest_entry = Entry::from((Digest::default(), 7, vec![manifest_block]));
             let digest = Digest::from([7; Digest::LENGTH]);
             let blocks = vec![
-                Block::from(vec![1; Archive::BLOCK]),
-                Block::from(vec![2; 3]),
+                Block::from((vec![0x78; Archive::BLOCK], Archive::BLOCK)),
+                Block::from((vec![0x78; 3], 3)),
             ];
             let entry = Entry::from((digest, Archive::BLOCK + 3, blocks));
             Archive::from(vec![manifest_entry, entry])
@@ -243,17 +249,54 @@ mod tests {
     fn a_block_has_the_bytes_between_its_offset_and_the_next() {
         let archive = fixture::archive_factory();
 
-        let block = archive.try_read_block(2).unwrap();
+        let block = archive.try_read_block(2, 3).unwrap();
 
-        assert_eq!(block.bytes(), &[2, 2, 2]);
-        assert_eq!(archive.block_length(), Archive::BLOCK);
+        assert_eq!(block.bytes(), &[0x78; 3]);
+        assert!(!block.has_packing());
+    }
+
+    #[test]
+    fn a_block_with_a_length_of_zero_is_an_unpacked_one() {
+        let blob = Blob::from(fixture::archive_factory());
+        let length_bytes = blob.bytes()[0x5E..0x60].to_vec();
+        let archive = Archive::try_from(blob).unwrap();
+
+        let block = archive.try_read_block(1, Archive::BLOCK + 3).unwrap();
+
+        assert_eq!(length_bytes, [0, 0]);
+        assert_eq!(block.bytes(), &[0x78; Archive::BLOCK]);
+        assert!(!block.has_packing());
+    }
+
+    #[test]
+    fn a_block_shorter_than_its_part_of_the_file_has_packing() {
+        let archive = fixture::archive_factory();
+
+        let block = archive.try_read_block(2, 4).unwrap();
+
+        assert!(block.has_packing());
+        assert_eq!(block.unpacked_length(), 4);
+    }
+
+    #[test]
+    fn a_block_longer_than_its_part_of_the_file_is_an_error() {
+        let archive = fixture::archive_factory();
+
+        let block = archive.try_read_block(2, 2);
+
+        let error = ArchiveError::BlockLength {
+            index: 2,
+            byte_count: 3,
+            length: 2,
+        };
+        assert_eq!(block.unwrap_err(), error);
     }
 
     #[test]
     fn a_block_the_archive_does_not_have_is_an_error() {
         let archive = fixture::archive_factory();
 
-        let block = archive.try_read_block(3);
+        let block = archive.try_read_block(3, 1);
 
         let index: usize = 3;
         assert_eq!(block.unwrap_err(), ArchiveError::Block { index });

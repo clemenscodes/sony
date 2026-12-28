@@ -12,4 +12,5 @@ archive.
 | `Manifest`, `FilePath` | The manifest names another count of files, or a line that is no path |
 | `Digest`, `FirstBlock` | A record disagrees with the manifest or with the blocks |
 | `Block` | A file needs a block the archive does not have |
-| `Packing` | A block does not unpack |
+| `BlockLength` | A block is longer than its part of the file |
+| `Packing`, `UnpackedLength` | A block does not unpack, or unpacks to another length than its part of the file |

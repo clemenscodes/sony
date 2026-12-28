@@ -41,6 +41,7 @@
 | Packages | The application service that reads and composes packages. |
 | Path Digest | The driven port that computes the MD5 digest of a path. |
 | Port | The module of the driven ports of this crate. |
+| Remnant | The part of a file that is not unpacked yet. |
 | Resolution | The query for the name of an identifier. |
 | Sixteen Byte | The length of a key of AES-128. |
 | Sony Application | The crate sony_application, the use cases of sony. |

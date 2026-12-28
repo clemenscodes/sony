@@ -3,7 +3,6 @@ use crate::metadata::MetadataError;
 use domain_driven_design_application::layer::{DomainLayer, Layer};
 use domain_driven_design_application::value_object::ValueObject;
 use sony_core_blob::Blob;
-use sony_core_field::Field;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
 pub struct Information {
