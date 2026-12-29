@@ -94,4 +94,13 @@ mod tests {
 
         assert_ne!(name, name_candidate);
     }
+
+    #[test]
+    fn a_name_may_begin_with_an_underscore() {
+        let text = "_cellSpursWorkloadFlagReceiver";
+
+        let name = Name::try_from(text).unwrap();
+
+        assert_eq!(name.text(), text);
+    }
 }

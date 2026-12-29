@@ -99,4 +99,18 @@ mod tests {
         assert_eq!(Record::from(&field), record);
         assert_eq!(&bytes[0x10..0x19], &[1, 2, 3, 4, 1, 2, 3, 4, 5]);
     }
+
+    #[test]
+    fn every_field_of_a_record_has_its_offset() {
+        let digest = Digest::from([7; Digest::LENGTH]);
+        let record = Record::from((digest, 0x01020304, 0x0506070809, 0x0A0B0C0D0E));
+
+        let bytes = <[u8; Record::LENGTH]>::from(&record);
+
+        let expectation = [
+            7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+            13, 14,
+        ];
+        assert_eq!(bytes, expectation);
+    }
 }

@@ -150,4 +150,16 @@ mod tests {
             PackageError::Contents { offset, length }
         );
     }
+
+    #[test]
+    fn a_composition_without_files_reads_back_as_a_package_without_files() {
+        let packages = fixture::packages_factory();
+        let composition = Composition::from(Vec::new());
+
+        let package = packages.resolve_query(composition).unwrap();
+
+        let contents = packages.resolve_query(Inspection::from(package)).unwrap();
+        assert_eq!(contents.extract_files().count(), 0);
+        assert_eq!(contents.entry_count(), 0);
+    }
 }

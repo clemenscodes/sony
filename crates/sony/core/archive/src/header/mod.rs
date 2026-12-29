@@ -245,4 +245,36 @@ mod tests {
             HeaderError::RecordLength { record_length }
         );
     }
+
+    #[test]
+    fn every_field_of_a_header_has_its_offset() {
+        let header = Header::from((2, 3));
+
+        let bytes = <[u8; Header::LENGTH]>::from(&header);
+
+        let expectation = [
+            0x50, 0x53, 0x41, 0x52, 0, 1, 0, 4, 0x7A, 0x6C, 0x69, 0x62, 0, 0, 0, 0x62, 0, 0, 0, 30,
+            0, 0, 0, 2, 0, 1, 0, 0, 0, 0, 0, 0,
+        ];
+        assert_eq!(bytes, expectation);
+    }
+
+    #[test]
+    fn a_version_near_the_ones_of_a_disc_and_the_store_is_an_error() {
+        let versions = [(1, 2), (2, 3)];
+
+        let outcomes = versions.map(|(major_version, minor_version)| {
+            let blob = fixture::blob_factory()
+                .write_chunk(0x04, &[0, major_version, 0, minor_version]);
+            Header::try_from(&blob)
+        });
+
+        let errors = versions.map(|(major_version, minor_version)| {
+            Err(HeaderError::Version {
+                major_version: u16::from(major_version),
+                minor_version: u16::from(minor_version),
+            })
+        });
+        assert_eq!(outcomes, errors);
+    }
 }

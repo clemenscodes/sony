@@ -135,4 +135,16 @@ mod tests {
         };
         assert_eq!(metadata.unwrap_err(), error);
     }
+
+    #[test]
+    fn bytes_after_the_last_entry_are_no_entry() {
+        let package = fixture::package_factory()
+            .write_chunk(0x0F, &[1])
+            .write_chunk(0x8C, &[0xFF; 8]);
+        let header = Header::try_from(&package).unwrap();
+
+        let metadata = Metadata::try_from((&package, &header)).unwrap();
+
+        assert_eq!(metadata.entry_count(), 1);
+    }
 }

@@ -57,7 +57,54 @@ impl compression::Compression for Compression {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use domain_driven_design_application::query::SynchronousQueryHandler;
+    use sony_application::archives::Archives;
+    use sony_application::archives::adapters::ArchiveAdapters;
+    use sony_application::archives::composition::Composition;
+    use sony_application::archives::extraction::Extraction;
+    use sony_application::archives::inspection::Inspection;
+    use sony_application::file::File;
     use sony_application::port::compression::Compression as CompressionPort;
+    use sony_application::port::path_digest;
+
+    mod helper {
+        use super::*;
+
+        #[derive(Clone, Debug)]
+        pub(super) struct PathDigest;
+
+        impl Layer for PathDigest {
+            type Layer = InfrastructureLayer;
+        }
+
+        impl Adapter for PathDigest {}
+
+        impl Port for PathDigest {}
+
+        impl DrivenPort for PathDigest {}
+
+        impl path_digest::PathDigest for PathDigest {
+            fn compute_digest(&self, path: &str) -> [u8; 16] {
+                let mut digest = [1; 16];
+                for (index, byte) in path.bytes().enumerate() {
+                    digest[index % 16] ^= byte;
+                }
+                digest
+            }
+        }
+
+        #[derive(Clone, Debug)]
+        pub(super) struct Adapters;
+
+        impl Layer for Adapters {
+            type Layer = InfrastructureLayer;
+        }
+
+        impl ArchiveAdapters for Adapters {
+            type PathDigest = PathDigest;
+            type Compression = Compression;
+        }
+    }
 
     #[test]
     fn bytes_are_packed_and_unpacked_again() {
@@ -92,5 +139,41 @@ mod tests {
 
         let byte_count: usize = 6;
         assert_eq!(bytes.unwrap_err(), CompressionError::Packing { byte_count });
+    }
+
+    #[test]
+    fn an_archive_of_long_and_of_random_bytes_yields_its_files() {
+        let compression = Compression::from(());
+        let archives: Archives<helper::Adapters> = Archives::from((
+            helper::PathDigest,
+            compression,
+        ));
+        let bytes = (0_u32..65536).map(|index| {
+            let bytes = index.wrapping_mul(0x9E3779B1);
+            let bytes = (bytes ^ (bytes >> 15)).wrapping_mul(0x85EBCA77);
+            bytes.to_be_bytes()[0]
+        });
+        let files = vec![
+            File::from((String::from("one.pak"), vec![7; 200000])),
+            File::from((String::from("build/main/two.pak"), bytes.collect())),
+            File::from((String::from("three.txt"), b"a short one".to_vec())),
+            File::from((String::from("empty.bin"), Vec::new())),
+        ];
+
+        let archive = archives
+            .resolve_query(Composition::from(files.clone()))
+            .unwrap();
+
+        let length = archive.len();
+        let contents = archives.resolve_query(Inspection::from(archive)).unwrap();
+        let files_copy: Vec<File> = (0..contents.file_count())
+            .map(|index| {
+                archives
+                    .resolve_query(Extraction::from((&contents, index)))
+                    .unwrap()
+            })
+            .collect();
+        assert!((65536..67536).contains(&length));
+        assert_eq!(files_copy, files);
     }
 }

@@ -10,9 +10,9 @@ the bytes.
 ```toml
 [workspace.dependencies]
 domain_driven_design_application = { git = "https://github.com/clemenscodes/ddd" }
-sony_application = { git = "https://github.com/clemenscodes/sony", tag = "v0.0.11" }
-sony_infrastructure_compression_flate2 = { git = "https://github.com/clemenscodes/sony", tag = "v0.0.11" }
-sony_infrastructure_path_digest_md5 = { git = "https://github.com/clemenscodes/sony", tag = "v0.0.11" }
+sony_application = { git = "https://github.com/clemenscodes/sony", tag = "v0.0.12" }
+sony_infrastructure_compression_flate2 = { git = "https://github.com/clemenscodes/sony", tag = "v0.0.12" }
+sony_infrastructure_path_digest_md5 = { git = "https://github.com/clemenscodes/sony", tag = "v0.0.12" }
 ```
 
 [`sony_application`](crates/sony/application/README.md) is the interface of the library: a project hands

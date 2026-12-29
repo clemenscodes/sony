@@ -80,4 +80,11 @@ mod tests {
         let name = Name::try_from("sendto").unwrap();
         assert!(names.names.contains(&name));
     }
+
+    #[test]
+    fn the_file_has_every_name_the_dictionary_was_made_of() {
+        let names = Names::try_from(()).unwrap();
+
+        assert_eq!(names.names.len(), 3792);
+    }
 }

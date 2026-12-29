@@ -346,4 +346,46 @@ mod tests {
 
         assert_eq!(executable.unwrap_err(), ExecutableError::Metadata);
     }
+
+    #[test]
+    fn a_free_license_encrypts_the_information_a_second_time() {
+        let executables = fixture::executables_factory();
+        let signed_blob = fixture::signed_blob_factory()
+            .write_chunk(0x5F, &[0x80])
+            .write_chunk(0x67, &[0x30])
+            .write_chunk(0x80, &[0, 0, 0, 3, 0, 0, 0, 0x30])
+            .write_chunk(0x90, b"NPD\0")
+            .write_chunk(0x9B, &[3]);
+        let header = Header::try_from(&signed_blob).unwrap();
+        let headers = fixture::headers_factory();
+        let bytes = helper::executable_factory(signed_blob, &headers, &[0xAB; 0x20]);
+        let klicensee = License::FreeLicense.maybe_klicensee().unwrap();
+        let block_cipher = &executables.block_cipher;
+        let key = ChainKey::from(block_cipher.decrypt_block(&License::KEY, klicensee));
+        let blob = Blob::from(bytes);
+        let blocks = Information::try_read_ciphertext(&blob, &header).unwrap();
+        let chain_cipher = &executables.chain_cipher;
+        let blocks = chain_cipher.decrypt_blocks(&key, &[0; 16], blocks);
+        let bytes = Vec::from(blob.write_chunk(0x120, blocks.as_flattened()));
+
+        let executable = executables.resolve_query(Decryption::from(bytes)).unwrap();
+
+        assert_eq!(executable.len(), 0x200);
+        assert_eq!(&executable[0x80..0xA0], &[0xAB; 0x20]);
+    }
+    #[test]
+    fn an_executable_without_a_section_is_its_elf_its_programs_and_its_table() {
+        let executables = fixture::executables_factory();
+        let signed_blob = fixture::signed_blob_factory();
+        let headers = fixture::headers_factory().write_chunk(0x0C, &[0; 8]);
+        let bytes = helper::executable_factory(signed_blob.clone(), &headers, &[0xAB; 0x20]);
+
+        let executable = executables.resolve_query(Decryption::from(bytes)).unwrap();
+
+        assert_eq!(executable.len(), 0x200);
+        assert_eq!(executable[..0x40], signed_blob.bytes()[0x200..0x240]);
+        assert_eq!(executable[0x40..0x78], signed_blob.bytes()[0x240..0x278]);
+        assert_eq!(executable[0x80..0xA0], [0; 0x20]);
+        assert_eq!(executable[0xC0], 0x5A);
+    }
 }

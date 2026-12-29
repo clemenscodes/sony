@@ -348,4 +348,15 @@ mod tests {
         let byte_count: usize = 10;
         assert_eq!(file.unwrap_err(), ArchiveError::Packing { byte_count });
     }
+
+    #[test]
+    fn a_composition_without_files_reads_back_as_an_archive_without_files() {
+        let archives = fixture::archives_factory();
+        let composition = Composition::from(Vec::new());
+
+        let archive = archives.resolve_query(composition).unwrap();
+
+        let contents = archives.resolve_query(Inspection::from(archive)).unwrap();
+        assert_eq!(contents.file_count(), 0);
+    }
 }

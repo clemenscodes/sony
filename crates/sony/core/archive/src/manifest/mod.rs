@@ -127,4 +127,14 @@ mod tests {
         let file_path = FilePathError::FilePath { letters };
         assert_eq!(manifest.unwrap_err(), ManifestError::from(file_path));
     }
+
+    #[test]
+    fn a_line_may_end_with_a_carriage_return() {
+        let blob = Blob::from(b"one.pak\r\ntwo.pak".as_slice());
+
+        let manifest = Manifest::try_from(&blob).unwrap();
+
+        let paths = ["one.pak", "two.pak"].map(|letters| FilePath::try_from(letters).unwrap());
+        assert_eq!(manifest, Manifest::from(Vec::from(paths)));
+    }
 }

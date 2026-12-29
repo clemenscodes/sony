@@ -174,6 +174,7 @@ impl TryFrom<&Blob> for Header {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::string::ToString;
     use sony_core_content_identifier::ContentIdentifierError;
 
     mod fixture {
@@ -245,5 +246,31 @@ mod tests {
         let content_identifier = ContentIdentifierError::Letter { byte: 1 };
         let error = HeaderError::ContentIdentifier { content_identifier };
         assert_eq!(header.unwrap_err(), error);
+    }
+
+    #[test]
+    fn every_field_of_a_header_is_read_from_its_offset() {
+        let vector = [0x11; Header::VECTOR];
+        let blob = Blob::from([0; Header::LENGTH].as_slice())
+            .write_chunk(0x00, &[0x7F, 0x50, 0x4B, 0x47, 0x80, 0, 0, 1])
+            .write_chunk(0x08, &[0, 0, 0, 0xC0, 0, 0, 0, 8])
+            .write_chunk(0x10, &[0, 0, 0, 0xC4, 0, 0, 0, 12])
+            .write_chunk(0x18, &[0, 0, 0, 0, 0, 4, 0xDD, 0x90])
+            .write_chunk(0x20, &[0, 0, 0, 0, 0, 0, 1, 0x80])
+            .write_chunk(0x28, &[0, 0, 0, 0, 0, 4, 0xDB, 0xB0])
+            .write_chunk(0x30, b"EP0000-XBRK00000_00-XBREAKTESTLABEL0")
+            .write_chunk(0x70, &vector);
+
+        let header = Header::try_from(&blob).unwrap();
+
+        let content_identifier = header.content_identifier().to_string();
+        assert_eq!(header.metadata_offset(), 0xC0);
+        assert_eq!(header.metadata_count(), 8);
+        assert_eq!(header.metadata_length(), 0xC4);
+        assert_eq!(header.file_count(), 12);
+        assert_eq!(header.contents_offset(), 0x180);
+        assert_eq!(header.contents_length(), 318384);
+        assert_eq!(content_identifier, "EP0000-XBRK00000_00-XBREAKTESTLABEL0");
+        assert_eq!(header.vector(), &vector);
     }
 }

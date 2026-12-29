@@ -46,4 +46,24 @@ mod tests {
         ];
         assert_eq!(digest, expectation);
     }
+
+    #[test]
+    fn the_digest_of_a_path_covers_its_directories() {
+        let path_digest = PathDigest::from(());
+
+        let digests = ["net-patch9.bin", "build/main/two.pak"]
+            .map(|path| path_digest.compute_digest(path));
+
+        let expectations = [
+            [
+                0x1A, 0xA7, 0xB2, 0x3F, 0xF5, 0x4B, 0xF5, 0x08, 0xC1, 0xD8, 0x6E, 0xAA, 0x35, 0x34,
+                0x0A, 0x14,
+            ],
+            [
+                0x9D, 0xB1, 0xA8, 0x56, 0xF9, 0x4E, 0xF9, 0x44, 0xF1, 0x21, 0x74, 0x0F, 0x94, 0x2E,
+                0x79, 0x36,
+            ],
+        ];
+        assert_eq!(digests, expectations);
+    }
 }

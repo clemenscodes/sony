@@ -116,3 +116,30 @@ impl TryFrom<&Field<{ Record::LENGTH }>> for Record {
         })
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_field_of_a_record_has_its_offset() {
+        let path = FilePath::try_from("one.txt").unwrap();
+        let record = Record::from((
+            path.clone(),
+            0x01020304,
+            0x05060708090A0B0C,
+            0x0D0E0F1011121314,
+        ));
+
+        let bytes = <[u8; Record::LENGTH]>::from(&record);
+
+        let expectation = [
+            1, 2, 3, 4, 0, 0, 0, 7, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 0,
+            0, 0, 3, 0, 0, 0, 0,
+        ];
+        let field = Field::from(bytes.as_slice());
+        let record_copy = Record::try_from(&field).unwrap();
+        assert_eq!(bytes, expectation);
+        assert_eq!(record_copy.write_path(path), record);
+    }
+}

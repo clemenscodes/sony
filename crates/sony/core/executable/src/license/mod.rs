@@ -169,4 +169,14 @@ mod tests {
         let errors = byte_counts.map(|byte_count| Err(LicenseError::Length { byte_count }));
         assert_eq!(outcomes, errors);
     }
+
+    #[test]
+    fn a_control_of_another_kind_alone_is_no_license() {
+        let signed_blob = fixture::control_blob_factory().write_chunk(0x93, &[1]);
+        let header = Header::try_from(&signed_blob).unwrap();
+
+        let license = License::try_from((&signed_blob, &header)).unwrap();
+
+        assert_eq!(license, License::Absence);
+    }
 }

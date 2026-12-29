@@ -37,6 +37,11 @@ impl stream_cipher::StreamCipher for StreamCipher {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use domain_driven_design_application::query::SynchronousQueryHandler;
+    use sony_application::file::File;
+    use sony_application::packages::Packages;
+    use sony_application::packages::composition::Composition;
+    use sony_application::packages::inspection::Inspection;
     use sony_application::port::stream_cipher::StreamCipher as StreamCipherPort;
 
     #[test]
@@ -63,5 +68,29 @@ mod tests {
         ];
         assert_eq!(bytes, expectation);
         assert_eq!(stream_cipher.transform_bytes(&key, &vector, &bytes), text);
+    }
+
+    #[test]
+    fn a_package_is_encrypted_with_the_key_every_package_shares() {
+        let packages = Packages::from(StreamCipher::from(()));
+        let files = vec![
+            File::from((String::from("one.txt"), vec![1, 2, 3])),
+            File::from((String::from("USRDIR/two.bin"), vec![7; 9])),
+        ];
+
+        let package = packages
+            .resolve_query(Composition::from(files.clone()))
+            .unwrap();
+
+        let expectation = [
+            0x06, 0xB0, 0x68, 0x5B, 0xA8, 0x5D, 0x3E, 0x92, 0x98, 0x61, 0xD0, 0x79, 0x91, 0x83,
+            0x85, 0x1D, 0xC5, 0x45, 0x05, 0xA0, 0x18, 0x18, 0x0E, 0xC5, 0xC1, 0xBC, 0x89, 0x16,
+            0x1D, 0x63, 0x92, 0xD1,
+        ];
+        let ciphertext = package[0x80..0xA0].to_vec();
+        let contents = packages.resolve_query(Inspection::from(package)).unwrap();
+        let files_copy: Vec<File> = contents.extract_files().collect();
+        assert_eq!(ciphertext, expectation);
+        assert_eq!(files_copy, files);
     }
 }

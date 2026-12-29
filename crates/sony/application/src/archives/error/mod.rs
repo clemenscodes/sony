@@ -165,7 +165,7 @@ impl fmt::Display for ArchiveError {
             Self::Manifest { count } => {
                 write!(
                     formatter,
-                    "[SONY] the manifest of this archive names {count} files and the records value otherwise."
+                    "[SONY] the manifest of this archive names {count} files and the records state otherwise."
                 )
             }
             Self::FilePath { letters } => {
@@ -294,7 +294,7 @@ mod tests {
         });
 
         let expectations = [
-            "[SONY] the manifest of this archive names 9 files and the records value otherwise.",
+            "[SONY] the manifest of this archive names 9 files and the records state otherwise.",
             "[SONY] /one.pak is no path from the root of an archive to a file.",
         ];
         assert_eq!(texts, expectations);

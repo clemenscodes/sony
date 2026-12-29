@@ -157,4 +157,34 @@ mod tests {
         let length = usize::MAX;
         assert_eq!(executable.unwrap_err(), ExecutableError::Ceiling { length });
     }
+
+    #[test]
+    fn programs_past_the_length_grow_the_executable() {
+        let signed_blob = signed_blob_factory().write_chunk(0x1E, &[0, 0x50]);
+        let header = Header::try_from(&signed_blob).unwrap();
+        let elf = Elf::try_from((&signed_blob, &header)).unwrap();
+
+        let executable = Executable::try_from((&header, &elf)).unwrap();
+
+        let bytes = Vec::from(executable);
+        assert_eq!(bytes.len(), 0x78);
+        assert_eq!(&bytes[0x40..], &elf.concatenate_programs());
+    }
+
+    #[test]
+    fn a_segment_past_the_length_grows_the_executable() {
+        let signed_blob = signed_blob_factory().write_chunk(0x1E, &[0, 0x90]);
+        let header = Header::try_from(&signed_blob).unwrap();
+        let elf = Elf::try_from((&signed_blob, &header)).unwrap();
+        let segment = segment_factory();
+        let executable = Executable::try_from((&header, &elf)).unwrap();
+
+        let executable = executable
+            .try_write_segment(&segment, &[0xAB; 0x20])
+            .unwrap();
+
+        let bytes = Vec::from(executable);
+        assert_eq!(bytes.len(), 0xA0);
+        assert_eq!(&bytes[0x80..], &[0xAB; 0x20]);
+    }
 }

@@ -165,4 +165,28 @@ pub(crate) mod tests {
             MetadataError::Length { byte_count }
         );
     }
+
+    #[test]
+    fn metadata_may_have_no_section_and_no_key() {
+        let headers = Blob::from([0; Metadata::HEADER].as_slice());
+
+        let metadata = Metadata::try_from((&headers, 0x400)).unwrap();
+
+        assert_eq!(metadata.sections(), &[]);
+        assert_eq!(metadata.maybe_key(0), None);
+    }
+
+    #[test]
+    fn a_header_longer_than_its_file_is_an_error() {
+        let signed_blob = signed_blob_factory().write_chunk(0x16, &[0x10, 0]);
+        let header = Header::try_from(&signed_blob).unwrap();
+
+        let ciphertext = Metadata::try_read_ciphertext(&signed_blob, &header);
+
+        let byte_count: usize = 0x400;
+        assert_eq!(
+            ciphertext.unwrap_err(),
+            MetadataError::Length { byte_count }
+        );
+    }
 }

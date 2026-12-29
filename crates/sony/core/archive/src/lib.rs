@@ -454,4 +454,30 @@ mod tests {
 
         assert!(archive.is_err());
     }
+
+    #[test]
+    fn bytes_after_the_last_block_stay_in_the_archive_and_in_no_block() {
+        let blob = Blob::from(fixture::archive_factory());
+        let blob_end = blob.length();
+        let blob = blob.write_chunk(blob_end, &[9; 5]);
+
+        let archive = Archive::try_from(blob.clone()).unwrap();
+
+        let block = archive.try_read_block(2, 3).unwrap();
+        let error = ArchiveError::Block { index: 3 };
+        assert_eq!(block.bytes(), &[0x78; 3]);
+        assert_eq!(archive.try_read_block(3, 5).unwrap_err(), error);
+        assert_eq!(Blob::from(archive), blob);
+    }
+
+    #[test]
+    fn an_archive_whose_contents_begin_past_its_end_is_an_error() {
+        let blob = Blob::from(b"PSAR\0\x01\0\x04zlib\0\0\xFF\xFF".as_slice())
+            .write_chunk(0x10, &[0, 0, 0, 30, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0]);
+
+        let archive = Archive::try_from(blob);
+
+        let byte_count: usize = 0x20;
+        assert_eq!(archive.unwrap_err(), ArchiveError::Length { byte_count });
+    }
 }

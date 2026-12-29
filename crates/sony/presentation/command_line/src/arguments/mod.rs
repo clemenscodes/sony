@@ -139,4 +139,23 @@ mod tests {
         assert!(report.is_empty());
         assert_eq!(errors, b"[SONY] cell Http is no name.\n");
     }
+
+    #[test]
+    fn the_identifier_of_another_name_goes_to_the_report() {
+        let texts = ["sony", "name", "hash", "cellHttpUtilBase64Encoder"];
+        let arguments = SonyArguments::try_parse_from(texts).unwrap();
+        let mut report = Vec::new();
+        let mut errors = Vec::new();
+
+        let exit_code = arguments
+            .try_respond_exit_code(&mut report, &mut errors)
+            .unwrap();
+
+        assert_eq!(exit_code, ExitCode::SUCCESS);
+        assert_eq!(
+            report,
+            b"[SONY] cellHttpUtilBase64Encoder yields 83FAA354.\n"
+        );
+        assert!(errors.is_empty());
+    }
 }

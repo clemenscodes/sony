@@ -69,4 +69,16 @@ mod tests {
         let error = RecordError::Kind { kind: 0x80000005 };
         assert_eq!(kind.unwrap_err(), error);
     }
+
+    #[test]
+    fn every_kind_a_package_has_is_read_whatever_its_flags_are() {
+        let letters = [1, 2, 3, 9, 4];
+
+        let kinds = letters
+            .map(|letter| Kind::try_from(Field::from([0x80, 0, 0, letter].as_slice())));
+
+        let file = Ok(Kind::File);
+        let expectations = [file, file, file, file, Ok(Kind::Directory)];
+        assert_eq!(kinds, expectations);
+    }
 }

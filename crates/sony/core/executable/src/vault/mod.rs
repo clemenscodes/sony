@@ -149,4 +149,33 @@ mod tests {
         };
         assert_eq!(keyset.unwrap_err(), error);
     }
+
+    #[test]
+    fn every_keyset_fits_one_revision_and_one_program() {
+        let vault = Vault::from(());
+        let fields = [(0x01, 8), (0x01, 4), (0x1C, 8), (0x04, 4), (0x1C, 4)];
+
+        let keys = fields.map(|(revision, program)| {
+            let signed_blob = signed_blob_factory()
+                .write_chunk(0x09, &[revision])
+                .write_chunk(0x7F, &[program]);
+            let header = Header::try_from(&signed_blob).unwrap();
+            let keyset = vault.try_select_keyset(&header).unwrap();
+            [
+                keyset.key()[0],
+                keyset.key()[31],
+                keyset.vector()[0],
+                keyset.vector()[15],
+            ]
+        });
+
+        let expectations = [
+            [0xF9, 0x6B, 0xA5, 0x40],
+            [0x79, 0xAB, 0x6F, 0xDA],
+            [0x81, 0x0F, 0x24, 0xC5],
+            [0x83, 0xDA, 0x7F, 0x5B],
+            [0xCF, 0x52, 0xFD, 0xA4],
+        ];
+        assert_eq!(keys, expectations);
+    }
 }
